@@ -99,3 +99,11 @@ between that weren't covered. The "90% density" look comes from spacing, not CSS
 - `process` → `check`: consistent, **29/50**. Batch 2 (011–020) is now complete. Batch 3 needs IND_CREATOR_030 (Pallavi).
 - Visual review: 10 distinct adult faces (apparent ages 26–41); includes a Sikh man in a turban and a woman in a hijab, both rendered respectfully. Props are unbranded; no text, logos or watermarks.
 - Production rebuild; `/ai-creators` reports "29 of 50 portraits are published"; optimised images return 200; `npm test` 30/30.
+
+## 9. Avatar run (CONTINUE #3, 30 November 2026)
+- Generated IND_CREATOR_030 (carried over), 031–033 and 035–039: 9 portraits.
+- **IND_CREATOR_034 (Harish) failed** with a transient generation error. The failed call counted toward this turn's 10-image limit, so the retry was refused. It carries over to the next CONTINUE.
+- Originals: 941×1672, 1003×1568, and 1024×1536 for 030, 035, 036 and 038. All were centre-cropped to 9:16.
+- `process` → `check`: consistent, **38/50**. Batch 3 (021–030) is complete; batch 4 is missing 034 and 040.
+- Visual review: 9 distinct adults (apparent ages 22–45). The Parenting & Family scenes contain **no children**: toys and a crib appear only as background props. Book spines and the whiteboard show no readable text; no logos or watermarks.
+- Production rebuild; `/ai-creators` reports "38 of 50 portraits are published"; `npm test` 30/30.
