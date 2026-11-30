@@ -38,7 +38,8 @@ between that weren't covered. The "90% density" look comes from spacing, not CSS
 | Mobile drawer (390) | Open menu → focus moves into the dialog and the background is inert → tap "Pricing" | ✅ Drawer closes and navigates; focus returns to the "Open menu" button |
 | Hero | "Watch Examples" | ✅ Scrolls to `#examples` |
 | Showcase carousel | Prev/next, dots, pause, ←/→, drag, click the active card | ✅ Rotates and pauses; the modal opens muted; Escape closes it |
-| Creators (home) | No portraits published yet | ✅ Grid hidden, honest count line, "View all 50 Creators" → /ai-creators |
+| Creators (home) | Before batch 1: 0 portraits | ✅ Grid hidden, honest count line, "View all 50 Creators" → /ai-creators |
+| Creators (home) | After batch 1: 9 portraits | ✅ 5-column grid (switches to 7×2 at 14), "9 of 50 creator portraits published" note; click a card → modal with portrait, AI-generated label + ID, appearance/styling/setting, "language testing in progress", "Use this creator" → /signup |
 | /ai-creators | Search "yoga" → 1 of 50; category "Travel & Experiences" + look "Women" → 3 of 50 | ✅ Live count announced; pending cards labelled |
 | /examples | Filter chips; play "Hair serum"; Escape | ✅ Modal opens muted with controls; focus returns to the card |
 | Features | Creators card | ✅ Shows category chips (fallback until ≥3 portraits) |
@@ -76,3 +77,11 @@ between that weren't covered. The "90% density" look comes from spacing, not CSS
   LCP element (priority, AVIF/WebP, `sizes`), fonts are self-hosted with `display: swap`, there's no autoplay video on
   load, and all media have fixed aspect ratios (CLS-safe). Run Lighthouse/PageSpeed on the Vercel preview after Prompt 2.
 - The creator gallery and feature card fill in as avatar batches 1–5 are generated.
+
+## 6. Avatar batch 1 (30 November 2026)
+- Generated with Arena's built-in image tool, one portrait per call: IND_CREATOR_001–009 (originals 941×1672, 9:16).
+- **IND_CREATOR_010 (Noor) was not generated.** The per-turn image limit was reached on the 10th call. It is generated first on the next CONTINUE.
+- `node scripts/avatars.mjs process` → 600×1067 WebP previews (32–56 KB) + 720×1280 JPEG starting frames. The 9:16 crop step works on 9:16 originals.
+- `node scripts/avatars.mjs check` → consistent (9/50). `npm test` passes.
+- Visual review: 9 distinct faces, all adult in appearance, no text/logos/watermarks, head and torso centred (crop-safe for 9:16 and 4:5).
+- Production rebuild + browser check: the homepage grid renders the 9 portraits; the profile modal loads the portrait.
