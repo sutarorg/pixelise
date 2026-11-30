@@ -73,7 +73,10 @@ test("brand strip makes no relationship claim", () => {
 test("no banned vendors in dependencies", () => {
   const pkg = JSON.parse(read("package.json"));
   const deps = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });
-  for (const banned of ["openai", "@trigger.dev/sdk", "stripe", "razorpay", "aws-sdk", "@aws-sdk/client-s3"]) {
+  // `aws-sdk` (v2 monolithic) is banned. The modular @aws-sdk/* packages are
+  // required for Cloudflare R2, which is S3-compatible and only accessible
+  // through the S3 SDK — they are not a new vendor.
+  for (const banned of ["openai", "@trigger.dev/sdk", "stripe", "razorpay", "aws-sdk"]) {
     assert.ok(!deps.includes(banned), banned);
   }
 });

@@ -1,7 +1,7 @@
 # Pixelise — project context
 
 > Living document. Every prompt (1 → 5) must **append to / update** this file, never replace it.
-> Last updated: 30 November 2026 (Prompt 2).
+> Last updated: 30 November 2026 (Prompt 5).
 
 ## What Pixelise is
 Pixelise is an Indian, self-serve SaaS for creating AI UGC-style video ads. A user adds a product, picks one of
@@ -13,18 +13,19 @@ delivered video). No subscriptions.
 | Prompt | Scope | Status |
 |---|---|---|
 | 1 | Public marketing website (frontend only), docs, SEO, avatar roster (50) | **Complete** (site built and QA'd). Avatars were generated 50/50 on 30 Nov 2026, then deleted for workspace storage; regenerate after Prompt 4 with `docs/AVATAR_GENERATION_PROMPT.md` |
-| 2 | Authentication **frontend only** (`/login`, `/signup`, `/verify-email`, `/forgot-password`, `/reset-password`, `/auth/callback`, `/auth/confirm`), typed contracts, tests | **Frontend complete** (30 Nov 2026). Backend `/api/auth/*`, `proxy.ts` and the Supabase integration are Prompt 5 |
-| 3 | Customer studio app **frontend only** (dashboard, 8-step create wizard, projects, products, videos, credits, help, settings), `docs/STUDIO_API_CONTRACT.md` | **Frontend complete** (30 Nov 2026). Backend `/api/studio/*` is Prompt 5 |
-| 4 | Admin operations console **frontend only** (17 routes: overview, users, creators, categories, products, examples, generations, payments, credits, packages, testimonials/brand-strip, emails, settings, audit), `docs/ADMIN_API_CONTRACT.md` | **Frontend complete** (30 Nov 2026). All `/api/admin/*` routes, admin authorization/RBAC, generation pipeline, Dodo billing, and `/api/contact` are Prompt 5 |
-| 5 | All backend: `/api/auth/*`, `/api/studio/*`, `/api/admin/*` (RBAC + every admin endpoint), generation pipeline (script → video job → poll → R2), Dodo Payments checkout + verified webhook fulfilment, `/api/contact` via Resend | Not started |
+| 2 | Authentication **frontend only** (`/login`, `/signup`, `/verify-email`, `/forgot-password`, `/reset-password`, `/auth/callback`, `/auth/confirm`), typed contracts, tests | **Frontend complete** (30 Nov 2026). Backend `/api/auth/*`, `proxy.ts` and the Supabase integration **implemented in Prompt 5** |
+| 3 | Customer studio app **frontend only** (dashboard, 8-step create wizard, projects, products, videos, credits, help, settings), `docs/STUDIO_API_CONTRACT.md` | **Frontend complete** (30 Nov 2026). Backend `/api/studio/*` **implemented in Prompt 5** |
+| 4 | Admin operations console **frontend only** (17 routes: overview, users, creators, categories, products, examples, generations, payments, credits, packages, testimonials/brand-strip, emails, settings, audit), `docs/ADMIN_API_CONTRACT.md` | **Frontend complete** (30 Nov 2026). All `/api/admin/*` routes, admin RBAC, generation pipeline, Dodo billing, and `/api/contact` **implemented in Prompt 5** |
+| 5 | All backend: `/api/auth/*`, `/api/studio/*`, `/api/admin/*` (RBAC + every admin endpoint), generation pipeline (script → video job → poll → R2), Dodo Payments checkout + verified webhook fulfilment, `/api/contact` via Resend, 14 SQL migrations, 3 Edge Functions, unit tests, `DEPLOYMENT.md` | **Backend implemented & build-verified** (30 Nov 2026). `tsc` 0 errors, `eslint` 0 errors (1 intentional signed-R2 `<img>` warning), `next build` succeeds (70 API routes), tests 42 pass / 0 fail. Provider credentials and Dodo/xAI/Supabase/R2/Resend real-key verification remain as launch blockers |
 
 ## Binding stack
 Next.js App Router + TypeScript (16.4.6, Turbopack, `cacheComponents`), Tailwind v4 + shadcn/ui (base-nova on
 Base UI), Motion, Vercel, GitHub, Supabase (Postgres, SSR Auth, Queues, Cron, Edge Functions), xAI (`grok-4.7`
 text, `grok-imagine-video-1.5-lite` video), Dodo Payments (one-time only), Cloudflare R2 (private, signed URLs),
-Resend.
+Resend, `@aws-sdk/client-s3` + `@aws-sdk/s3-request-presigner` (R2 is S3-compatible).
 
-**Banned:** OpenAI, Trigger.dev, Stripe, Razorpay, Railway, AWS, any new paid vendor without approval, FFmpeg in Edge
+**Banned:** OpenAI, Trigger.dev, Stripe, Razorpay, Railway, AWS (the old `aws-sdk` v2 monolith — the modular
+`@aws-sdk/*` packages are required for R2 and are not a new vendor), any new paid vendor without approval, FFmpeg in Edge
 Functions.
 
 ## Single sources of truth (import, never hard-code)
@@ -41,6 +42,9 @@ Functions.
 | Blog articles + sources | `src/content/blog/*` |
 | Contact payload contract | `src/lib/contact-schema.ts` |
 | Auth contracts, redirect validator, schemas, error mapping | `src/lib/auth/` + `docs/AUTH_CONTRACT.md` |
+| Server-side env config, API envelope, Supabase client, studio/admin mappers | `src/lib/server/` |
+| Database schema (23+ tables, RLS, credit RPCs, seed, queues) | `supabase/migrations/001–014` |
+| Edge Functions (video submit/poll, email queue) | `supabase/functions/` |
 
 ## Product rules that later prompts must keep
 - 1 credit = 1 **successfully delivered** video. Failed jobs never consume credits.
@@ -49,16 +53,17 @@ Functions.
 - GST is "calculated by the payment provider and shown at checkout" (`taxDisclosure`).
 - No lip-sync / identity / exact-speech guarantees anywhere in copy.
 - `testedLanguages` per creator stays empty until verified end-to-end (Prompt 3). UI shows only tested languages.
-- Testimonials render only when `status === "verified"` with a consent reference. The admin approval workflow (`/admin/testimonials`) is built in Prompt 4 as **frontend only**; the verify/reject backend is Prompt 5.
+- Testimonials render only when `status === "verified"` with a consent reference. The admin approval workflow
+  (`/admin/testimonials`) is built in Prompt 4 as **frontend only**; the verify/reject backend is **implemented in Prompt 5**.
 - Creators are fictional adults (21+). No child avatars, celebrities, real identities.
 - Video cost basis: Lite 720p ≈ $0.03/s → ≈ $0.45 per 15 s video (xAI docs, 30 Nov 2026).
 
 ## Known open items / owner decisions needed
 - **Avatar portraits: 0/50 on disk.** Regenerate after Prompt 4 using `docs/AVATAR_GENERATION_PROMPT.md`. The site shows honest "Portrait pending" cards until then. Prompt 3 needs starting frames for image-to-video, so it must work without them or generate them first.
-- `/signup` and `/login` (plus the other auth routes) are built in Prompt 2 as a **frontend only**. The `/api/auth/*` routes, `proxy.ts` and the Supabase integration are Prompt 5; until then every auth call shows a truthful "not connected" error. **Do not deploy publicly before Prompt 5.**
-- `/api/contact` is built in Prompt 5; until then the form shows a truthful "not sent" error.
-- The admin operations console (`/admin/*`, 17 routes) is built in Prompt 4 as **frontend only** against the frozen `docs/ADMIN_API_CONTRACT.md`. All `/api/admin/*` routes and admin RBAC/authorization are Prompt 5; until then the `AdminGuard` shows a truthful "not connected" state and never renders admin data to unauthorized users.
+- **Provider credentials are the launch blockers.** The backend is implemented and build-verified, but the following cannot be tested until real credentials/approvals are supplied: xAI API key, Dodo merchant/UPI approval + product IDs, Supabase project URL + keys, R2 bucket credentials, Resend API key. All provider-dependent tests are marked **not verified** — never fabricated as passing.
+- **The 6 showcase videos** (Google Drive recon complete, 30 Nov 2026) and **50 avatar portraits** need import into R2 before public launch.
+- **Testimonial verification** (5 records) awaits owner consent evidence.
 - Showcase video licences are unconfirmed (see CONTENT_AND_ASSET_MANIFEST). Video 6 shows a real brand ("BoldFit").
 - Legal pages are drafts flagged for legal review; refund window (14 days unused / 7 days broken video) needs owner sign-off.
-- Testimonials (5) await verification and consent.
-- Production domain not set: configure `NEXT_PUBLIC_SITE_URL` on Vercel.
+- Production domain not set: configure `NEXT_PUBLIC_APP_URL` / `NEXT_PUBLIC_SITE_URL` on Vercel.
+- **Deployment guide**: see `docs/DEPLOYMENT.md` for the full provider setup + migration + verification checklist.

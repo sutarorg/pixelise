@@ -280,3 +280,44 @@ states rather than fake metrics.
 - Testimonials default to `pending_verification`/`unpublished`; verified only
   with an evidence/consent record in the audit trail. Brand strip distinguishes
   text references from actual customers/partners — no unproven customer labels.
+
+## Prompt 5: Complete backend, APIs, integration, testing (30 Nov 2026)
+
+Re-checked all provider APIs against current official docs before implementation.
+
+### xAI (verified 30 Nov 2026)
+- **Video**: `POST https://api.x.ai/v1/videos/generations` with `Authorization: Bearer $XAI_API_KEY`.
+  - Model `grok-imagine-video-1.5-lite`. One model ID for text-to-video and image-to-video; the image count picks the mode (0 = text-to-video, 1 = image-to-video first frame). **Reference images NOT supported on Lite.**
+  - Request fields: `model`, `prompt` (required, ≤2000 cl100k tokens / 60000 UTF-8 bytes), `duration` (1–15 s), `aspect_ratio` (auto/1:1/16:9/9:16/3:2/2:3/3:4/4:3), `resolution` (480p/720p/1080p), `image_url` (one JPEG/PNG/WebP for first frame). Native audio supported.
+  - Returns `request_id`. Poll `GET https://api.x.ai/v1/videos/{request_id}` → `status` ∈ done/processing/failed/expired; result at `video.url`.
+  - **Critical**: timeout-after-submit = uncertain outcome → never auto-resubmit; reconcile by request lookup or mark `submission_unknown`.
+- **Text**: model `grok-4.7`. Responses API + Chat Completions (OpenAI-compatible). Base `https://api.x.ai/v1`.
+  - **Structured Outputs** via `response_format.type: "json_schema"` with `json_schema.{name, strict, schema}` (Chat) or `text.format` (Responses). Reasoning effort low/medium/high/xhigh.
+  - Always validate output with Zod even when Structured Outputs is used.
+
+### Dodo Payments (verified 30 Nov 2026)
+- **Checkout Sessions API**: `POST /checkouts` (`client.checkoutSessions.create`). Body: `product_cart: [{product_id, quantity}]`, `billing_currency: "INR"`, `customer: {email, name, phone_number}`, `billing_address: {country: "IN", zipcode}`, `allowed_payment_method_types: ["upi_intent","credit","debit","apple_pay"]`. Returns `{checkout_url}`.
+- **UPI** requires: billing country IN, currency INR, `upi_intent` in allowed methods, and (for non-India merchants) Adaptive Currency for subscriptions — one-time INR products don't need it. **Confirm UPI appears in the live merchant's approved checkout before calling it supported.**
+- **Webhooks**: Standard Webhooks — headers `webhook-id`, `webhook-signature`, `webhook-timestamp`; HMAC-SHA256; ~5-min timestamp window. **Verify against the RAW request body** (sanitising first breaks signatures). Reject invalid signature (401).
+- **Events**: `payment.succeeded/failed/processing/cancelled`, `refund.succeeded/failed`, `dispute.opened/.../lost/won`, etc. `payment.succeeded` is the authoritative paid state.
+- API key prefix `test_` (test mode) / `live_` (production). Webhook secret never in browser.
+- **No subscriptions** — one-time credit packs only.
+
+### Supabase (verified 30 Nov 2026)
+- `@supabase/ssr` is mandatory for App Router: `createBrowserClient`, `createServerClient`. Server client uses `cookies()` from `next/headers`.
+- **Next 16 proxy.ts** replaces `middleware.ts` for session refresh (refresh access token on every request; redirect unauthenticated on protected routes). The exported function is `proxy`.
+- Service role key server-only; publishable/anon key for browser. **RLS on every table** — no exceptions.
+- Queues via **pgmq**; Cron via Supabase Cron; Edge Functions for provider calls. Keep pgmq schema/functions inaccessible to browsers; queue access server-only. Cron calls functions with a secret from Supabase Vault.
+- SECURITY DEFINER RPC functions for credit lifecycle with `search_path=''`; revoke direct client INSERT/UPDATE/DELETE on wallets/ledger/holds.
+
+### Cloudflare R2 (from Prompt 4 research, confirmed)
+- S3-compatible API. Presigned PUT/GET URLs for private buckets; narrow CORS; stream large objects; lifecycle policies. Server-side SDK only — never expose R2 secret keys in browser.
+
+### Resend (from Prompt 4 research, confirmed)
+- API for transactional emails; custom SMTP for Supabase Auth after domain verification (SPF/DKIM/DMARC). Outbox pattern decouples email failure from transactions; idempotency keys for transactional emails.
+
+### Next.js App Router (16.4.6)
+- Route handlers (`route.ts`), Server Actions (`"use server"`), server-only modules. `cacheComponents` + partial prefetching. proxy.ts for session refresh. No `dynamic = "force-dynamic"` (rejected by cacheComponents).
+
+### Google Drive (connected)
+- 6 supplied showcase videos present: `vYFMSs2Skrg.mp4`, `energy-drink.mp4`, `everyday-sneakers.mp4`, `hair-serum.mp4`, `everyday-tote.mp4`, `hair-care-ad.mp4`. Plus product images and logo files. These are the user-supplied showcase assets; import requires rights/permission approval (never auto-publish, never replace with fakes).
