@@ -85,3 +85,10 @@ between that weren't covered. The "90% density" look comes from spacing, not CSS
 - `node scripts/avatars.mjs check` → consistent (9/50). `npm test` passes.
 - Visual review: 9 distinct faces, all adult in appearance, no text/logos/watermarks, head and torso centred (crop-safe for 9:16 and 4:5).
 - Production rebuild + browser check: the homepage grid renders the 9 portraits; the profile modal loads the portrait.
+
+## 7. Avatar batch 2 run (CONTINUE #1, 30 November 2026)
+- Generated IND_CREATOR_010 (carried over from batch 1) and IND_CREATOR_011–019: 10 portraits, one per call, which is this turn's image limit.
+- Originals are 941×1672, except 015 and 017, which came back 1024×1536 (2:3). `process` centre-crops them to 9:16; faces remain centred with headroom.
+- `process` → `check`: consistent, **19/50**. Batch 1 (001–010) is now complete. Batch 2 needs IND_CREATOR_020 (Farhan).
+- Visual review: 10 distinct adult faces, varied regions, skin tones and settings; no text, logos or watermarks.
+- Production rebuild: the homepage gallery now shows the full **7×2 grid of 14** (featured order), and the creators feature card shows portraits (threshold ≥3). `npm test` 30/30.
