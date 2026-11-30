@@ -44,6 +44,20 @@ export const appRoutes = {
   studioPurchases: "/purchases",
   studioSettings: "/settings",
   studioHelp: "/help",
+  // Pixelise Admin (Prompt 4)
+  admin: "/admin",
+  adminUsers: "/admin/users",
+  adminCreators: "/admin/creators",
+  adminCategories: "/admin/categories",
+  adminProducts: "/admin/products",
+  adminGenerations: "/admin/generations",
+  adminPayments: "/admin/payments",
+  adminCredits: "/admin/credits",
+  adminPackages: "/admin/packages",
+  adminTestimonials: "/admin/testimonials",
+  adminExamples: "/admin/examples",
+  adminEmails: "/admin/emails",
+  adminSettings: "/admin/settings",
 } as const;
 
 export const marketingNav = [

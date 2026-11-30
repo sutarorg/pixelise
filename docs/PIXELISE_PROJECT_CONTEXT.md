@@ -14,9 +14,9 @@ delivered video). No subscriptions.
 |---|---|---|
 | 1 | Public marketing website (frontend only), docs, SEO, avatar roster (50) | **Complete** (site built and QA'd). Avatars were generated 50/50 on 30 Nov 2026, then deleted for workspace storage; regenerate after Prompt 4 with `docs/AVATAR_GENERATION_PROMPT.md` |
 | 2 | Authentication **frontend only** (`/login`, `/signup`, `/verify-email`, `/forgot-password`, `/reset-password`, `/auth/callback`, `/auth/confirm`), typed contracts, tests | **Frontend complete** (30 Nov 2026). Backend `/api/auth/*`, `proxy.ts` and the Supabase integration are Prompt 5 |
-| 3 | Generation pipeline: script (grok-4.7) → video job (Queues/Cron/Edge Functions) → poll → R2 | Not started |
-| 4 | Billing: Dodo Payments one-time checkout, verified webhook fulfils credits | Not started |
-| 5 | Admin, testimonial approval, `/api/contact` via Resend → tejassutar.business@gmail.com | Not started |
+| 3 | Customer studio app **frontend only** (dashboard, 8-step create wizard, projects, products, videos, credits, help, settings), `docs/STUDIO_API_CONTRACT.md` | **Frontend complete** (30 Nov 2026). Backend `/api/studio/*` is Prompt 5 |
+| 4 | Admin operations console **frontend only** (17 routes: overview, users, creators, categories, products, examples, generations, payments, credits, packages, testimonials/brand-strip, emails, settings, audit), `docs/ADMIN_API_CONTRACT.md` | **Frontend complete** (30 Nov 2026). All `/api/admin/*` routes, admin authorization/RBAC, generation pipeline, Dodo billing, and `/api/contact` are Prompt 5 |
+| 5 | All backend: `/api/auth/*`, `/api/studio/*`, `/api/admin/*` (RBAC + every admin endpoint), generation pipeline (script → video job → poll → R2), Dodo Payments checkout + verified webhook fulfilment, `/api/contact` via Resend | Not started |
 
 ## Binding stack
 Next.js App Router + TypeScript (16.4.6, Turbopack, `cacheComponents`), Tailwind v4 + shadcn/ui (base-nova on
@@ -49,7 +49,7 @@ Functions.
 - GST is "calculated by the payment provider and shown at checkout" (`taxDisclosure`).
 - No lip-sync / identity / exact-speech guarantees anywhere in copy.
 - `testedLanguages` per creator stays empty until verified end-to-end (Prompt 3). UI shows only tested languages.
-- Testimonials render only when `status === "verified"` with a consent reference (Prompt 5 admin flow).
+- Testimonials render only when `status === "verified"` with a consent reference. The admin approval workflow (`/admin/testimonials`) is built in Prompt 4 as **frontend only**; the verify/reject backend is Prompt 5.
 - Creators are fictional adults (21+). No child avatars, celebrities, real identities.
 - Video cost basis: Lite 720p ≈ $0.03/s → ≈ $0.45 per 15 s video (xAI docs, 30 Nov 2026).
 
@@ -57,6 +57,7 @@ Functions.
 - **Avatar portraits: 0/50 on disk.** Regenerate after Prompt 4 using `docs/AVATAR_GENERATION_PROMPT.md`. The site shows honest "Portrait pending" cards until then. Prompt 3 needs starting frames for image-to-video, so it must work without them or generate them first.
 - `/signup` and `/login` (plus the other auth routes) are built in Prompt 2 as a **frontend only**. The `/api/auth/*` routes, `proxy.ts` and the Supabase integration are Prompt 5; until then every auth call shows a truthful "not connected" error. **Do not deploy publicly before Prompt 5.**
 - `/api/contact` is built in Prompt 5; until then the form shows a truthful "not sent" error.
+- The admin operations console (`/admin/*`, 17 routes) is built in Prompt 4 as **frontend only** against the frozen `docs/ADMIN_API_CONTRACT.md`. All `/api/admin/*` routes and admin RBAC/authorization are Prompt 5; until then the `AdminGuard` shows a truthful "not connected" state and never renders admin data to unauthorized users.
 - Showcase video licences are unconfirmed (see CONTENT_AND_ASSET_MANIFEST). Video 6 shows a real brand ("BoldFit").
 - Legal pages are drafts flagged for legal review; refund window (14 days unused / 7 days broken video) needs owner sign-off.
 - Testimonials (5) await verification and consent.

@@ -150,3 +150,133 @@ Researched 30 Nov 2026. Findings below shaped `docs/STUDIO_API_CONTRACT.md`, the
 - `cacheComponents` + `partialPrefetching` are on. Data-fetching pages that read request data render at request time; set `export const instant = false` where a route reads params/searchParams (as in Prompt 2).
 - React Server Components by default; mark components that use browser hooks (`useState`, event handlers, `window`) with `"use client"`.
 - `<Suspense>` boundaries stream authenticated UI; the session read happens at request time.
+
+---
+
+## 30 November 2026 — Prompt 4: Admin dashboard (frontend)
+
+Researched 30 Nov 2026. Findings below shaped `docs/ADMIN_API_CONTRACT.md`, the
+admin shell and every admin screen. Frontend-only: the backend (Prompt 5) is
+not built, so every surface shows honest "no records yet" / connection-unavailable
+states rather than fake metrics.
+
+### Admin-dashboard UX & data-table usability
+- **Design around tasks, not tables.** List what each role does daily, then
+  shape screens around those tasks. An operations console is a *manage and
+  control* surface (editable tables, actions, forms, permissions), distinct
+  from a read-only *dashboard* (charts, KPIs).
+- **Information hierarchy:** Level 1 = key metrics + critical alerts + primary
+  actions on load; Level 2 = filters and detail tables one interaction away;
+  Level 3 = audit logs, history, advanced config. Show only the 3–5 most
+  critical metrics; single-column priority order on narrow screens.
+- **Data tables are the heart of admin.** Provide server-side search, filters,
+  sortable headers (clickable, clear ▲▼ indicator), pagination (preferred over
+  infinite scroll for predictable bulk actions), sticky headers, column
+  visibility, and inline row actions. De-bounce search ~300 ms; never reset
+  filters/sort when paginating; always confirm destructive operations.
+- **Empty / loading / error states matter** in operational dashboards. Empty
+  states explain the next action. No fake metrics, no invented rows.
+- **Audit trails:** a timestamped record of who changed what, when, on which
+  resource, plus actor + action type + affected resource + timestamp + IP.
+  Required for accountability, compliance and incident investigation.
+
+### Secure multi-tenant SaaS & RBAC (Next.js App Router)
+- **Three-layer authorization:** (1) edge middleware — fast coarse gate
+  (is the user logged in / in the right route group); (2) server-component
+  layouts — granular per-page role/permission check; (3) server action / API
+  route helper — last-line defense that re-verifies on every mutation.
+- **Middleware is a gate, not the source of truth.** It cannot reach the
+  database; enforce the real decision in server components, route handlers and
+  the database. A role can change mid-session; the server must re-check.
+- **Client-side role checks are a UI concern, not a security control.** Never
+  rely on hiding links; the API must verify the role server-side.
+- **RBAC for coarse UI/route access; ABAC for resource-level rules** (ownership,
+  tenant boundaries, plan limits). Centralize policies as reusable functions
+  for server components + route handlers; let the DB enforce invariants with RLS.
+- `middleware.ts` is **deprecated in Next 16** in this project — use server
+  components + route handlers for authorization (matches the Prompt 2 decision
+  to use `proxy.ts` for session refresh in Prompt 5).
+
+### Supabase admin / security / RLS practices
+- **Enable RLS on every table in an exposed schema** and **force** it on
+  tenant/user tables. Write one policy per operation (select/insert/update/
+  delete); test both allow and deny cases for anon + authenticated roles.
+- **Use `(select auth.uid())`, not bare `auth.uid()`,** inside policy
+  expressions — the subquery lets Postgres cache the value per statement.
+- **service_role key bypasses RLS** — it belongs only in server-side
+  environments / secret managers, never in the browser bundle or client code.
+- Use **`SECURITY DEFINER`** functions with `search_path = ''` and
+  schema-qualified names for admin/system tasks that must bypass RLS; avoid
+  recursive policies. Prefer a **secret key** over the legacy service_role
+  JWT. `security_invoker = true` on Postgres 15+ views so they obey base-table
+  RLS.
+- **Storage and Realtime each need their own policies** — a correct table
+  policy does nothing for a public bucket or public Realtime channel. Keep
+  buckets/channels private by default. Storage paths must embed a user/tenant
+  id to prevent cross-tenant reads; cap signed-URL TTL.
+
+### AI-job monitoring & error triage
+- **Classify failures before retrying.** Transient (429, 5xx, timeout,
+  capacity/overload) → retry with capped exponential backoff + jitter.
+  Non-transient (bad input, 401/403, policy rejection, insufficient balance) →
+  fail immediately, no retry. **A timeout after request bytes were sent is an
+  *unknown* outcome, not a failure** — reconcile by the provider idempotency
+  key / external task id before resubmitting; never blindly resubmit an
+  uncertain request (duplicate output + duplicate billing).
+- **Write the job/state row before calling the provider**, give every job one
+  stable idempotency key for its whole life, and make every state transition
+  idempotent (monotonic compare-and-set). Hold credits, settle on verified
+  delivery, release on terminal failure.
+- **Never let a webhook be the only completion signal** — run a sweeper that
+  polls stuck jobs. Verify output (size, container parses, duration) before
+  marking delivered. Distinguish "queued / rendering / delivered / failed /
+  dead"; a job that "never came back" needs a checking/reconciliation state,
+  not a silent timeout.
+
+### Dodo Payments operational APIs (webhooks, refunds, disputes)
+- Dodo is a **Merchant of Record**: it calculates/remits tax (incl. GST),
+  generates invoices, absorbs chargebacks. The app records normalized
+  payment/subscription state and **never stores tax lines or card data**.
+- **Webhook events** (HMAC-signed; `webhook-id` is the idempotency key):
+  `payment.succeeded` / `payment.failed` / `payment.cancelled` /
+  `payment.processing`; `refund.succeeded` / `refund.failed`;
+  `dispute.opened` / `dispute.won` / `dispute.lost`. Verify the signature and
+  treat the payload `status` as current state, not the last event.
+- **Refunds are async** — the authoritative state is `refund.succeeded`.
+  A lost dispute (chargeback) is a definitive funds reversal. Record refund
+  and chargeback state so a customer is not left entitled after a reversal.
+- **No subscriptions** in Pixelise — Dodo subscription events are out of
+  scope. Pixelise uses one-time checkouts only.
+
+### Accessible charts & responsive admin interfaces
+- **SVG over Canvas** for accessibility: real text labels (`<text>`), `role="img"`
+  + `aria-labelledby` (pointing at `<title>`/`<desc>`), and a companion data
+  table. Canvas exposes nothing it draws — always provide a text fallback.
+- **Never rely on color alone** — pair color with labels, patterns, shapes.
+- **Truthful "no data yet" states** for charts; clear date ranges and
+  accessible labels. Keyboard-navigable controls, focus rings, `aria-live`
+  for updates.
+- **Responsive admin:** decide what survives at each width. Desktop-first for
+  high-density management; on narrow screens simplify charts, prioritize
+  table columns, enlarge controls, replace hover with tap-accessible detail.
+
+### Decisions taken
+- Admin is a **separate, restrained operations console** (deep plum/charcoal
+  sidebar, white/pale canvas, magenta accent only for selected actions/status
+  highlights) — visually related to Pixelise but not the bright marketing
+  collage. Desktop-first, fully mobile/tablet responsive.
+- **No fake stats/users/payments/jobs/charts.** All metrics come from the
+  backend; until Prompt 5 they render loading/empty/error states. Charts
+  show "no data yet" rather than invented series.
+- **Server-side authorization is Prompt 5's job.** The frontend builds the
+  shell + pages and renders a proper 403/redirect state; it does **not** rely
+  on hiding links, and never exposes data without the backend.
+- Creator catalog integrity (50 expected) is **computed from the database**,
+  not hardcoded — the admin shows actual vs expected counts and per-category
+  counts from the API.
+- Credit adjustments require **reason + confirmation + audit log**; balance
+  fields are never directly editable. Package edits warn and rely on server
+  validation (frontend price never overrides server truth).
+- Testimonials default to `pending_verification`/`unpublished`; verified only
+  with an evidence/consent record in the audit trail. Brand strip distinguishes
+  text references from actual customers/partners — no unproven customer labels.
