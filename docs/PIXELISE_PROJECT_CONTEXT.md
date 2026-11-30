@@ -1,7 +1,7 @@
 # Pixelise — project context
 
 > Living document. Every prompt (1 → 5) must **append to / update** this file, never replace it.
-> Last updated: 30 November 2026 (Prompt 1).
+> Last updated: 30 November 2026 (Prompt 2).
 
 ## What Pixelise is
 Pixelise is an Indian, self-serve SaaS for creating AI UGC-style video ads. A user adds a product, picks one of
@@ -13,7 +13,7 @@ delivered video). No subscriptions.
 | Prompt | Scope | Status |
 |---|---|---|
 | 1 | Public marketing website (frontend only), docs, SEO, avatar roster (50) | **Complete** (site built and QA'd). Avatars were generated 50/50 on 30 Nov 2026, then deleted for workspace storage; regenerate after Prompt 4 with `docs/AVATAR_GENERATION_PROMPT.md` |
-| 2 | Supabase SSR auth (`/signup`, `/login`), app shell | Not started |
+| 2 | Authentication **frontend only** (`/login`, `/signup`, `/verify-email`, `/forgot-password`, `/reset-password`, `/auth/callback`, `/auth/confirm`), typed contracts, tests | **Frontend complete** (30 Nov 2026). Backend `/api/auth/*`, `proxy.ts` and the Supabase integration are Prompt 5 |
 | 3 | Generation pipeline: script (grok-4.7) → video job (Queues/Cron/Edge Functions) → poll → R2 | Not started |
 | 4 | Billing: Dodo Payments one-time checkout, verified webhook fulfils credits | Not started |
 | 5 | Admin, testimonial approval, `/api/contact` via Resend → tejassutar.business@gmail.com | Not started |
@@ -40,6 +40,7 @@ Functions.
 | Workflow steps | `src/content/workflow.ts` |
 | Blog articles + sources | `src/content/blog/*` |
 | Contact payload contract | `src/lib/contact-schema.ts` |
+| Auth contracts, redirect validator, schemas, error mapping | `src/lib/auth/` + `docs/AUTH_CONTRACT.md` |
 
 ## Product rules that later prompts must keep
 - 1 credit = 1 **successfully delivered** video. Failed jobs never consume credits.
@@ -54,7 +55,7 @@ Functions.
 
 ## Known open items / owner decisions needed
 - **Avatar portraits: 0/50 on disk.** Regenerate after Prompt 4 using `docs/AVATAR_GENERATION_PROMPT.md`. The site shows honest "Portrait pending" cards until then. Prompt 3 needs starting frames for image-to-video, so it must work without them or generate them first.
-- `/signup` and `/login` are linked from CTAs but are built in Prompt 2. **Do not deploy publicly before Prompt 2.**
+- `/signup` and `/login` (plus the other auth routes) are built in Prompt 2 as a **frontend only**. The `/api/auth/*` routes, `proxy.ts` and the Supabase integration are Prompt 5; until then every auth call shows a truthful "not connected" error. **Do not deploy publicly before Prompt 5.**
 - `/api/contact` is built in Prompt 5; until then the form shows a truthful "not sent" error.
 - Showcase video licences are unconfirmed (see CONTENT_AND_ASSET_MANIFEST). Video 6 shows a real brand ("BoldFit").
 - Legal pages are drafts flagged for legal review; refund window (14 days unused / 7 days broken video) needs owner sign-off.

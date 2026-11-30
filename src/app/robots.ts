@@ -8,7 +8,21 @@ export default function robots(): MetadataRoute.Robots {
     return { rules: { userAgent: "*", disallow: "/" } };
   }
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/app/", "/admin/", "/login", "/signup"] },
+    rules: {
+      userAgent: "*",
+      allow: "/",
+      disallow: [
+        "/api/",
+        "/app/",
+        "/admin/",
+        "/auth/",
+        "/login",
+        "/signup",
+        "/verify-email",
+        "/forgot-password",
+        "/reset-password",
+      ],
+    },
     sitemap: absoluteUrl("/sitemap.xml"),
     host: siteConfig.url,
   };

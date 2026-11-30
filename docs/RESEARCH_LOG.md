@@ -50,3 +50,57 @@ for: "GST shown at checkout" copy and the one-time-pack model (Prompt 4).
 ### Design reference
 - getazuri.com: **HTTP 503** on 30 Nov 2026, and no screenshots were supplied. The design follows the owner's concept PNG
   (`docs/reference/pixelise-concept-reference.png`) plus the Azuri-style brief in the spec.
+
+---
+
+## 30 November 2026 — Prompt 2: authentication (frontend contract)
+
+Researched on 30 Nov 2026. Findings below shaped `docs/AUTH_CONTRACT.md`, which is the document Prompt 5 must implement against.
+
+### Next.js 16.4.6 (local docs in `node_modules/next/dist/docs/01-app/`)
+- **`middleware.ts` is deprecated and renamed `proxy.ts`.** The root file exports `proxy(request)` (`03-api-reference/03-file-conventions/proxy.md`). It runs before routing, is deployed separately from render code, and must not rely on shared modules or globals.
+- Next's own **"Authentication with Cache Components"** guide (`02-guides/authentication-with-cache-components.md`) confirms the session read happens at request time and cannot be prerendered into the static shell: authenticated UI streams behind a `<Suspense>` boundary, session-derived data is cached with `'use cache'` + `cacheTag`, and mutations go through the Data Access Layer.
+- **`use(browser())`** (`react-dom`, React 19.3) suspends during prerendering so a Client Component's first browser render cannot match the server HTML. Wrapped in `<Suspense>`, the fallback becomes the initial HTML and the component renders client-side. This is the supported way to keep a component that touches browser-only APIs out of the server render, instead of relying on the old `useSearchParams` bailout.
+- `useSearchParams` still needs a `<Suspense>` boundary; with `cacheComponents` the boundary renders on the server at request time when the route reads request data.
+- `PageProps<'/x'>` is the typed props helper; `params`, `cookies()` and `headers()` are async.
+
+### Supabase Auth (official guides)
+- **SSR ⇒ PKCE.** Clients: `createBrowserClient` (singleton) and `createServerClient` with `cookies: { getAll, setAll(cookiesToSet, headers) }` in try/catch. `setAll` must receive the cache headers (`Cache-Control`, `Expires`, `Pragma`) and those must be applied to the response, otherwise the CDN can serve a cached session.
+- **`getClaims()`, never `getSession()` on the server** — `getClaims()` verifies the JWT locally with asymmetric keys.
+- Cookie name `sb-<ref>-auth-token`. Refreshing the token in two places can trigger reuse detection and revoke the session.
+- Email confirmation template: `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}`; a server route calls `verifyOtp({ type, token_hash })` then redirects. **The upstream example does not validate `next` — Pixelise must.**
+- Recovery template uses `type=recovery&next=/reset-path`, then `updateUser({ password })`.
+- `signUp` takes `options.emailRedirectTo`, which must be in the Auth URL allowlist (wildcards allowed); otherwise the link falls back to the Site URL.
+- `resetPasswordForEmail` never reveals whether the account exists. Hosted projects require email confirmation by default, so `signUp` returns a pending user rather than a session.
+- Error codes: `invalid_credentials`, `email_not_confirmed`, `user_already_exists`/`email_exists`, `weak_password` (with reasons), `same_password`, `over_email_send_rate_limit`/`over_request_rate_limit` (429), `otp_expired`, `flow_state_expired`/`not_found`, `session_expired`/`not_found`, `refresh_token_not_found`, `signup_disabled`, `validation_failed`, `email_address_invalid`, `captcha_failed`, `user_banned`, `unexpected_failure`. Network failure arrives as `AuthRetryableFetchError` with status 0. **Branch on `error.code`, never `message`.**
+- Rate limits: 60 s between sign-up/OTP/recovery requests per user; 30 requests per 5 min per IP for sign-up/sign-in and verification; custom SMTP starts at 30 emails/hour (raised under Auth → Rate Limits, `rate_limit_email_sent`); the built-in sender is 2 emails/hour for organisation members.
+- Email links are unreliable: link scanners consume tokens, and the PKCE verifier only exists in the originating browser, so cross-device links fail. Prefer `token_hash` + a confirm route.
+
+### Resend SMTP (Resend's own docs, resend.mintlify.dev)
+- Host `smtp.resend.com`, port **465**, **username `resend`** (fixed), password = the API key (`re_…`).
+- Free tier 3,000 emails/month, 100/day. Supabase Auth → SMTP Settings: enable custom SMTP, set sender email + name.
+- SPF, DKIM and DMARC required on the sending domain.
+
+### Cloudflare Turnstile (Supabase CAPTCHA)
+- Supabase Attack Protection can require a CAPTCHA on sign-up, sign-in, password reset and resend; Turnstile is the supported provider and is free, so no new paid vendor.
+- The frontend passes `captchaToken` in `options` to `signUp`, `signInWithPassword`, `signInWithOtp` and `resetPasswordForEmail`. Tokens are single-use — reset the widget and get a fresh token after a failed attempt.
+- **Rollout order matters:** set the site key first, deploy, then enable CAPTCHA in Supabase. Enabling it first breaks every protected call.
+- With no site key configured, nothing renders and no token is sent, so the UI can ship before the dashboard switch.
+
+### Password and form UX (NIST SP 800-63B-4, July 2025; WCAG 2.2 AA)
+- **15 characters minimum** when the password is the only sign-in factor; 8 only when a second factor is always required. Pixelise is password-only, so the floor is 15.
+- **No composition rules** (no mandatory upper case/digits/symbols), **no periodic expiry**, no security questions, no hints.
+- Accept at least 64 characters (Pixelise accepts 128), spaces, all printable ASCII and Unicode; **count Unicode code points**, never UTF-16 units; never trim or truncate.
+- Screen against breached/common passwords and give the reason for rejection. Paste must be allowed; password managers and autofill must work.
+- `autocomplete`: `username` on the account-identifying field even when it holds an email, `current-password` at sign-in, `new-password` at registration and reset, `name`, `organization`, and `one-time-code` for verification codes.
+- Every form should post, so a form submitted before scripts run never puts a password in the URL.
+- The strength indicator must never claim "strong" from length alone, and screen readers must hear its state change.
+
+### Decisions taken
+- PKCE via `@supabase/ssr` with cookie sessions only; **no localStorage**.
+- Email links go to a server `/auth/confirm` route (`token_hash`); the PKCE code exchange goes to `/auth/callback`.
+- `next` redirects validated by one shared implementation used by both client and server.
+- Login treats unknown email and wrong password identically.
+- Resend cooldown 60 s, matching the Supabase per-user window; 429s drive the countdown.
+- **"Keep me signed in" omitted** — Supabase already persists the session in the httpOnly cookie; a checkbox that does nothing would be a dark pattern. The page states the behaviour in words instead.
+- Turnstile recorded as the Prompt 5 bot-prevention option (Cloudflare is already in the stack).
