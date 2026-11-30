@@ -1,0 +1,78 @@
+# QA report — Prompt 1 (marketing website)
+
+> Run on 30 November 2026 against a production build (`next build` + `next start`), Next.js 16.4.6, Node 20.20.2.
+> Later prompts should add their own section below rather than editing this one.
+
+## 1. Automated checks
+| Check | Command | Result |
+|---|---|---|
+| Typecheck | `npm run typecheck` | ✅ 0 errors |
+| Lint | `npm run lint` | ✅ 0 problems |
+| Production build | `rm -rf .next && npm run build` | ✅ 25 pages generated (all static/SSG; `/blog/[slug]` fallback is PPR) |
+| Data integrity tests | `npm test` | ✅ 10/10 (roster 50, ID order, 5/category, adults ≥21, unique names, manifest ↔ files, pack prices, testimonials unpublished, brand strip unclaimed, no banned vendors) |
+| HTTP smoke tests | `BASE_URL=http://localhost:3000 npm test` | ✅ 20/20 (15 routes 200 with one h1, canonical and no lorem/"coming soon"/TODO; pricing ₹499/₹999/₹1,999/₹4,999; FAQPage only on /faq; 404 for unknown route; sitemap complete; `/api/contact` not live) |
+| Avatar manifest | `node scripts/avatars.mjs check` | ✅ consistent (see AVATAR_GENERATION_MANIFEST for counts) |
+
+## 2. Viewport matrix (real Chromium)
+A temporary, same-origin harness loaded every route in an iframe of each width. After hydration it checked document
+width vs viewport (horizontal overflow), h1 count, broken non-lazy images, images without `alt`, and captured
+`console.error`, `window.onerror` and unhandled rejections (which include React hydration errors). The harness was
+deleted before committing.
+
+| Width | Routes (16 incl. 404) | Overflow | h1 = 1 | Broken img | Missing alt | Console / hydration errors |
+|---|---|---|---|---|---|---|
+| 390 (mobile) | all | none | ✅ | 0 | 0 | 0 |
+| 768 (tablet) | all | none (after fix F3) | ✅ | 0 | 0 | 0 |
+| 1024 | all | none | ✅ | 0 | 0 | 0 |
+| 1280 | all | none | ✅ | 0 | 0 | 0 |
+| 1440 | all | none | ✅ | 0 | 0 | 0 |
+
+**90% zoom:** the browser tool has no zoom control. At 90% zoom a 1280px window lays out at about 1422 CSS px and a 390px
+phone at about 433 CSS px. Both fall inside the tested 390–1440 range, with no overflow and no layout breakpoints in
+between that weren't covered. The "90% density" look comes from spacing, not CSS zoom.
+
+## 3. Interaction checks (real clicks and keys)
+| Area | Steps | Result |
+|---|---|---|
+| Header | Scroll → sticky blur. Anchor links on `/` | ✅ Scroll-spy highlights the active section and clears over sections without a nav item (fix F4) |
+| Mobile drawer (390) | Open menu → focus moves into the dialog and the background is inert → tap "Pricing" | ✅ Drawer closes and navigates; focus returns to the "Open menu" button |
+| Hero | "Watch Examples" | ✅ Scrolls to `#examples` |
+| Showcase carousel | Prev/next, dots, pause, ←/→, drag, click the active card | ✅ Rotates and pauses; the modal opens muted; Escape closes it |
+| Creators (home) | No portraits published yet | ✅ Grid hidden, honest count line, "View all 50 Creators" → /ai-creators |
+| /ai-creators | Search "yoga" → 1 of 50; category "Travel & Experiences" + look "Women" → 3 of 50 | ✅ Live count announced; pending cards labelled |
+| /examples | Filter chips; play "Hair serum"; Escape | ✅ Modal opens muted with controls; focus returns to the card |
+| Features | Creators card | ✅ Shows category chips (fallback until ≥3 portraits) |
+| Workflow | Desktop: 5 columns, connector aligned to dots; mobile: vertical | ✅ Heading wraps as "…ready‑to‑post / ad in 5 simple steps." (fix F2) |
+| Pricing | Buy buttons | ✅ `/signup?pack=<id>` (route arrives in Prompt 2) |
+| FAQ | Single-open accordion, keyboard | ✅ |
+| Blog TOC | Click "How we researched this" | ✅ Scrolls to `#method` below the sticky header; active item highlighted |
+| Blog sources | Superscript cites → `#source-n`; external links open in a new tab with `rel` | ✅ |
+| /contact | Empty submit | ✅ Inline errors on every required field, focus moves to the first error |
+| /contact | Valid submit (API absent) | ✅ "Your message was not sent: the contact service is not available on this site yet. Nothing was delivered…" — **never fake success** |
+| /contact | Topic select | ✅ Native list opens; custom chevron renders (fix F5) |
+| Legal pages | Render, draft banner, internal links | ✅ |
+| 404 | `/definitely-not-a-page` | ✅ Branded "This page was shot by no one.", 404, noindex |
+
+## 4. Defects found and fixed during QA
+| # | Defect | Root cause | Fix |
+|---|---|---|---|
+| F1 | 390px homepage was 1225px wide | Tailwind v4: custom `--container-px` inside `@theme` redefined `w-px` as 75rem, so the workflow connector became 1200px wide | Renamed it `--layout-max` and moved it to `:root`, outside `@theme`; clean rebuild (`rm -rf .next`) |
+| F2 | Heading broke as "ready-to-/post" | Normal hyphens are line-break opportunities | U+2011 non-breaking hyphens via a JSX expression |
+| F3 | 768px homepage overflowed to 910px | Brand-strip wordmarks in a single nowrap row | Wraps onto centred rows below `xl`; single justified row at ≥1280 |
+| F4 | "Pricing" stayed active over the responsible-AI panel | The observer only ever set, never cleared | Tracks the set of visible sections; clears when none match |
+| F5 | Inconsistent native select arrow | Browser default appearance | `appearance-none` + ChevronDown icon |
+| F6 | Long category chip could wrap on narrow pending cards | Long category names | Smaller chip text + `whitespace-nowrap` |
+| F7 | Workflow connector sat about 5px below the dot centres | Offset mismatch | `top-[0.28rem]` |
+| F8 | Gallery CTA said "creators" | Copy drift from spec | "View all 50 Creators" |
+
+## 5. Known limitations (accepted for Prompt 1)
+- **Unknown blog slug status:** under `cacheComponents` the first request for `/blog/<unknown>` returns HTTP 200 with
+  the not-found UI, and later requests return 404 (`dynamicParams` is unsupported). The page is noindex. Re-test on Vercel.
+- **robots.txt locally:** `next start` counts as production, and the host falls back to `http://localhost:3000`.
+  Set `NEXT_PUBLIC_SITE_URL` in Vercel before launch.
+- `/signup`, `/login` and `/api/contact` return 404 until Prompts 2 and 5, so **don't deploy publicly before Prompt 2**.
+- Showcase clips: licences unconfirmed, two exceed 15 s, one is 480p, one mentions a real brand (see CONTENT_AND_ASSET_MANIFEST).
+- **Core Web Vitals:** not measured with field data (no deployment). Lab design choices: the static hero image is the
+  LCP element (priority, AVIF/WebP, `sizes`), fonts are self-hosted with `display: swap`, there's no autoplay video on
+  load, and all media have fixed aspect ratios (CLS-safe). Run Lighthouse/PageSpeed on the Vercel preview after Prompt 2.
+- The creator gallery and feature card fill in as avatar batches 1–5 are generated.

@@ -1,0 +1,292 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Pixelise design tokens.
+ * Palette sampled from the supplied Pixelise concept screenshot
+ * (docs/reference/pixelise-concept-reference.png) and the shared brief.
+ * See docs/DESIGN_DECISIONS.md before changing any value.
+ */
+@theme inline {
+  /* Brand palette */
+  --color-px-magenta: #b02a78;
+  --color-px-magenta-600: #9a2168;
+  --color-px-magenta-700: #7f1a56;
+  --color-px-pink: #ff25a4;
+  --color-px-pink-600: #e8108f;
+  --color-px-plum: #160a1d;
+  --color-px-plum-800: #220d28;
+  --color-px-plum-700: #2f1437;
+  --color-px-blush: #f9eef4;
+  --color-px-blush-200: #f1dbe7;
+  --color-px-mist: #d6bfd0;
+  --color-px-ink: #2a0f2f;
+
+  /* Typography */
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-manrope);
+  --font-heading: var(--font-manrope);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* shadcn semantic mapping */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+/* Layout: 90% visual density — compact container, not a global zoom.
+   Kept outside @theme so it never collides with Tailwind's --container-* / spacing scales. */
+:root {
+  --layout-max: 75rem; /* 1200px content max width */
+}
+
+:root {
+  --background: #160a1d;
+  --foreground: #ffffff;
+  --card: #ffffff;
+  --card-foreground: #2a0f2f;
+  --popover: #220d28;
+  --popover-foreground: #ffffff;
+  --primary: #ff25a4;
+  --primary-foreground: #ffffff;
+  --secondary: #f9eef4;
+  --secondary-foreground: #2a0f2f;
+  --muted: #2f1437;
+  --muted-foreground: #d6bfd0;
+  --accent: #2f1437;
+  --accent-foreground: #ffffff;
+  --destructive: #ff6b6b;
+  --border: rgb(255 255 255 / 0.16);
+  --input: rgb(255 255 255 / 0.24);
+  --ring: #ff8fd0;
+  --radius: 0.625rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html:focus-within {
+      scroll-behavior: smooth;
+    }
+  }
+  body {
+    @apply bg-px-plum font-sans text-white antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-manrope), system-ui, sans-serif;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .px-container {
+    width: 100%;
+    max-width: var(--layout-max);
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 768px) {
+    .px-container {
+      padding-inline: 2rem;
+    }
+  }
+
+  /* Thin outlined headline words (e.g. “Isn't.”, “no one.”) */
+  .text-outline {
+    color: transparent;
+    -webkit-text-stroke: 1.5px currentColor;
+    paint-order: stroke fill;
+  }
+  .text-outline-white {
+    color: transparent;
+    -webkit-text-stroke: 1.5px #ffffff;
+  }
+  @supports not (-webkit-text-stroke: 1px #fff) {
+    .text-outline,
+    .text-outline-white {
+      color: inherit;
+      opacity: 0.75;
+    }
+  }
+  @media (forced-colors: active) {
+    .text-outline,
+    .text-outline-white {
+      color: CanvasText;
+      -webkit-text-stroke: 0;
+    }
+  }
+
+  .eyebrow {
+    font-family: var(--font-inter), system-ui, sans-serif;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .display-xl {
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+    font-size: clamp(2.25rem, 5.6vw, 4.25rem);
+  }
+  .display-lg {
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    font-size: clamp(2rem, 4.6vw, 3.5rem);
+  }
+  .display-md {
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    font-size: clamp(1.625rem, 3.4vw, 2.5rem);
+  }
+
+  /* Long-form prose for blog and legal pages */
+  .prose-px {
+    color: #3a1840;
+    font-size: 1.0625rem;
+    line-height: 1.75;
+  }
+  .prose-px > * + * {
+    margin-top: 1.1em;
+  }
+  .prose-px h2 {
+    color: #1e0a24;
+    font-size: clamp(1.4rem, 2.6vw, 1.85rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin-top: 2.2em;
+    scroll-margin-top: 6rem;
+  }
+  .prose-px h3 {
+    color: #1e0a24;
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-top: 1.8em;
+    scroll-margin-top: 6rem;
+  }
+  .prose-px a {
+    color: #a3166c;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+  .prose-px a:hover {
+    color: #6d0e47;
+  }
+  .prose-px ul,
+  .prose-px ol {
+    padding-left: 1.3em;
+  }
+  .prose-px ul {
+    list-style: disc;
+  }
+  .prose-px ol {
+    list-style: decimal;
+  }
+  .prose-px li + li {
+    margin-top: 0.4em;
+  }
+  .prose-px strong {
+    color: #1e0a24;
+    font-weight: 650;
+  }
+  .prose-px blockquote {
+    border-left: 3px solid #ff25a4;
+    padding-left: 1rem;
+    color: #4d2353;
+  }
+  .prose-px table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .prose-px th,
+  .prose-px td {
+    border: 1px solid #ecd3e1;
+    padding: 0.6rem 0.75rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  .prose-px th {
+    background: #f9eef4;
+    color: #1e0a24;
+    font-weight: 600;
+  }
+  .prose-px .table-wrap {
+    overflow-x: auto;
+    border-radius: 0.5rem;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Hide scrollbars on horizontal rails without removing scroll */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .bg-magenta-field {
+    background:
+      radial-gradient(60% 50% at 15% 10%, rgb(255 37 164 / 0.35), transparent 70%),
+      radial-gradient(50% 40% at 90% 60%, rgb(120 20 90 / 0.45), transparent 70%),
+      #b02a78;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
