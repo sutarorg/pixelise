@@ -104,3 +104,49 @@ Researched on 30 Nov 2026. Findings below shaped `docs/AUTH_CONTRACT.md`, which 
 - Resend cooldown 60 s, matching the Supabase per-user window; 429s drive the countdown.
 - **"Keep me signed in" omitted** — Supabase already persists the session in the httpOnly cookie; a checkbox that does nothing would be a dark pattern. The page states the behaviour in words instead.
 - Turnstile recorded as the Prompt 5 bot-prevention option (Cloudflare is already in the stack).
+
+---
+
+## 30 November 2026 — Prompt 3: Pixelise Studio (customer app frontend)
+
+Researched 30 Nov 2026. Findings below shaped `docs/STUDIO_API_CONTRACT.md`, the Studio shell and the create-ad wizard.
+
+### xAI Grok Imagine Video 1.5 Lite (capabilities the UI must not over-promise)
+- **Duration 1–15 s** (default 8 s on the API). Pixelise fixes 15 s.
+- **Resolution:** the Lite tier renders **720p and upscales to 1080p**; the flagship 1.5 is the only native-1080p model. Reference-to-video caps at 720p. Pixelise specifies 720p, which is honest.
+- **Native audio** generated in the same pass (ambience, effects, voices, lip-sync on 1.5). Audio on by default.
+- **Aspect ratios:** 9:16 vertical supported among 7–9 ratios.
+- **Start image:** Lite takes **one start image** (image-to-video) and **no reference images**. The flagship supports up to 7 reference images. **Multi-reference and voice-reference features are documented for the flagship, not confirmed for Lite.**
+- **Implication for the UI:** do **not** promise a persistent identity/voice reference, multi-reference consistency, or a specific creator "voice". A single creator image drives one generation. Selection is per-generation, not a retained voice model. The UI shows the start frame (creator portrait) and labels the creator as AI-generated/fictional.
+
+### Multi-step form / wizard UX (accessible dashboards)
+- Group steps by meaning; **3–5 fields per step**; validate each step before advancing; never validate everything at the end.
+- Use a **numbered stepper** for a fixed, small number of stages (exactly Pixelise's case): each step labelled, current position and total always visible, `aria-current="step"` on the active one.
+- **Focus management:** on each step change, move focus to the new step's **heading** (`tabIndex={-1}`), not the first field, so the step title is announced. Announce transitions in an `aria-live` region ("Step X of N: <title>").
+- **Progressive disclosure:** reveal dependent fields only when needed; never silently invalidate a later step when an earlier answer changes — warn that dependent choices reset.
+- **Save-and-resume** for anything longer than three steps; end with a review before any irreversible submit. Back navigation must be lossless.
+- Keyboard: stepper operable by arrow keys + Home/End; focus only on the active tab (`tabIndex` 0 active, -1 others).
+
+### Long-running job status UI
+- Drive status from the backend job's real stages: Queued, Preparing, Submitted, Generating, Retrieving, Saving, Completed, Failed, Needs review.
+- **Do not invent a percentage** unless the provider reports a trustworthy one. Grok generation time varies; never promise exact seconds.
+- **Realtime + polling fallback:** Supabase Realtime handles reconnection automatically with exponential backoff — do not hand-roll reconnection. Drive UI state from the subscribe status (SUBSCRIBED / TIMED_OUT / CHANNEL_ERROR / CLOSED) and **keep a polling fallback** (e.g. 60 s) while Realtime is unavailable or reconnecting. Re-fetch after a window-visibility change.
+- The job continues when the browser closes (server-side job + job ID). **No double credit on retry/reload** — the frontend never creates a new job for an existing one; retry only when the backend says retry is safe.
+- On an uncertain outcome, show an honest "we're checking your generation" state rather than a fake success or failure.
+
+### Video player & media
+- Use the **native HTML5 `<video controls>`** element: keyboard support, focus indicators and screen-reader semantics are free; custom players must earn that behaviour.
+- **Muted by default**; autoplay only muted (unmuted autoplay is blocked by browsers). Provide a visible unmute control. `playsinline` for iOS. `preload="metadata"` or `none` for lazy loading.
+- **Download via short-lived signed R2 URLs** — never a permanent public link.
+- Validate actual duration/resolution/aspect from the asset metadata before displaying it; show a fallback "your browser can't play this" + download link.
+- Lazy-load video/image content; never prefetch all 50 large images at once.
+
+### Design / conversion (ethical)
+- Clarity, cognitive ease, progressive disclosure, visible progress, error recovery, user control.
+- Empty states explain the next action with a working button. Skeletons while loading, real error states otherwise. **No fake metrics, invented projects or demo videos.**
+- Optimistic UI only for **reversible, non-financial** changes. **Never** optimistically mark payment, credit or video success.
+
+### Next.js 16 / React specifics (from local docs)
+- `cacheComponents` + `partialPrefetching` are on. Data-fetching pages that read request data render at request time; set `export const instant = false` where a route reads params/searchParams (as in Prompt 2).
+- React Server Components by default; mark components that use browser hooks (`useState`, event handlers, `window`) with `"use client"`.
+- `<Suspense>` boundaries stream authenticated UI; the session read happens at request time.

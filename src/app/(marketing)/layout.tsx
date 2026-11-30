@@ -13,7 +13,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
             "@type": "Organization",
             name: siteConfig.name,
             url: siteConfig.url,
-            logo: absoluteUrl("/icon.svg"),
+            logo: absoluteUrl("/logo.png"),
             description: siteConfig.description,
           },
           {

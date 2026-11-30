@@ -28,10 +28,22 @@ export const siteConfig = {
   social: [] as { label: string; href: string }[],
 } as const;
 
-/** Routes that later prompts implement. Linked now, built in Prompt 2. */
+/** Routes that later prompts implement. Linked now, built in Prompt 2/3. */
 export const appRoutes = {
   signup: "/signup",
   login: "/login",
+  // Pixelise Studio (Prompt 3)
+  studioDashboard: "/dashboard",
+  studioCreate: "/create",
+  studioProducts: "/products",
+  studioProductNew: "/products/new",
+  studioProjects: "/projects",
+  studioVideos: "/videos",
+  studioCreators: "/studio/creators",
+  studioCredits: "/credits",
+  studioPurchases: "/purchases",
+  studioSettings: "/settings",
+  studioHelp: "/help",
 } as const;
 
 export const marketingNav = [
