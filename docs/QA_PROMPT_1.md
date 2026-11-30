@@ -92,3 +92,10 @@ between that weren't covered. The "90% density" look comes from spacing, not CSS
 - `process` → `check`: consistent, **19/50**. Batch 1 (001–010) is now complete. Batch 2 needs IND_CREATOR_020 (Farhan).
 - Visual review: 10 distinct adult faces, varied regions, skin tones and settings; no text, logos or watermarks.
 - Production rebuild: the homepage gallery now shows the full **7×2 grid of 14** (featured order), and the creators feature card shows portraits (threshold ≥3). `npm test` 30/30.
+
+## 8. Avatar run (CONTINUE #2, 30 November 2026)
+- Generated IND_CREATOR_020 (carried over) and IND_CREATOR_021–029: 10 portraits, one per call.
+- Originals vary slightly (941×1672, 941×1670, 953×1650, and 1024×1536 for 023, 026 and 029). `process` centre-crops all of them to 9:16 with faces centred.
+- `process` → `check`: consistent, **29/50**. Batch 2 (011–020) is now complete. Batch 3 needs IND_CREATOR_030 (Pallavi).
+- Visual review: 10 distinct adult faces (apparent ages 26–41); includes a Sikh man in a turban and a woman in a hijab, both rendered respectfully. Props are unbranded; no text, logos or watermarks.
+- Production rebuild; `/ai-creators` reports "29 of 50 portraits are published"; optimised images return 200; `npm test` 30/30.
