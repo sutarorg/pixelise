@@ -114,3 +114,10 @@ between that weren't covered. The "90% density" look comes from spacing, not CSS
 - `process` → `check`: consistent, **48/50**. Batch 4 (031–040) is complete. Batch 5 still needs IND_CREATOR_049 (Bhavna) and 050 (Tenzin).
 - Visual review: 10 distinct adults (apparent ages 26–42) across Education, Travel and Shopping settings. Parcels are plain and unbranded; no signage, text, logos or watermarks.
 - Production rebuild; `/ai-creators` reports "48 of 50 portraits are published"; `npm test` 30/30.
+
+## 11. Roster complete (CONTINUE #5, 30 November 2026)
+- Generated IND_CREATOR_049 (Bhavna) and IND_CREATOR_050 (Tenzin). `process` → `check`: consistent, **50/50**.
+- Full-roster contact-sheet review: 50 distinct fictional adults, 5 per category in spec order, varied regions, ages (~22–45), skin tones and settings. No children, celebrities, text, logos or watermarks.
+- With the roster complete, all "pending" UI switches off automatically (the gallery count note, the `/ai-creators` count line and pending cards). Verified: zero occurrences of the pending copy on any route.
+- **Final viewport matrix** (temporary same-origin harness, deleted afterwards). Each page was scrolled top to bottom so lazy images loaded. 16 routes × 390/768/1024/1440 = **64 page loads, 0 issues**: no overflow, exactly one h1, 0 broken images (homepage 33 images, `/ai-creators` 50), 0 images without alt, 0 console/hydration errors.
+- Production rebuild clean; `npm test` 30/30.

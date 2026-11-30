@@ -12,7 +12,7 @@ delivered video). No subscriptions.
 ## Build sequence (single repo, in order)
 | Prompt | Scope | Status |
 |---|---|---|
-| 1 | Public marketing website (frontend only), docs, SEO, avatar roster (5 batches of 10) | **In progress**: site built and QA'd; avatar batch 1 of 5 |
+| 1 | Public marketing website (frontend only), docs, SEO, avatar roster (50) | **Complete**: site built and QA'd; 50/50 avatars generated (30 Nov 2026) |
 | 2 | Supabase SSR auth (`/signup`, `/login`), app shell | Not started |
 | 3 | Generation pipeline: script (grok-4.7) → video job (Queues/Cron/Edge Functions) → poll → R2 | Not started |
 | 4 | Billing: Dodo Payments one-time checkout, verified webhook fulfils credits | Not started |
