@@ -121,3 +121,10 @@ between that weren't covered. The "90% density" look comes from spacing, not CSS
 - With the roster complete, all "pending" UI switches off automatically (the gallery count note, the `/ai-creators` count line and pending cards). Verified: zero occurrences of the pending copy on any route.
 - **Final viewport matrix** (temporary same-origin harness, deleted afterwards). Each page was scrolled top to bottom so lazy images loaded. 16 routes × 390/768/1024/1440 = **64 page loads, 0 issues**: no overflow, exactly one h1, 0 broken images (homepage 33 images, `/ai-creators` 50), 0 images without alt, 0 console/hydration errors.
 - Production rebuild clean; `npm test` 30/30.
+
+## 12. Avatar images removed (owner request, 30 November 2026)
+- The workspace exceeded its storage cap because of the avatar files: about 163 MB of originals plus 14 MB of previews and starting frames.
+- On the owner's instruction, all 50 originals, WebP previews and JPEG starting frames were **deleted**, the review contact sheets were deleted, and the committed images were **purged from git history**. There's no remote, so local history was rewritten.
+- `node scripts/avatars.mjs sync` → 0/50, all `pending`. The site automatically returns to the honest pending state: the homepage grid is hidden with a "0 of 50" note, the feature card shows category chips, and `/ai-creators` shows "Portrait pending" cards.
+- Regeneration is planned after Prompt 4 using `docs/AVATAR_GENERATION_PROMPT.md`. Personas, IDs and the pipeline are unchanged.
+- Sections 6–11 above record the original generation runs for reference.

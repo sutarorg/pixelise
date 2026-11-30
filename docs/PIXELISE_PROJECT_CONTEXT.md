@@ -12,7 +12,7 @@ delivered video). No subscriptions.
 ## Build sequence (single repo, in order)
 | Prompt | Scope | Status |
 |---|---|---|
-| 1 | Public marketing website (frontend only), docs, SEO, avatar roster (50) | **Complete**: site built and QA'd; 50/50 avatars generated (30 Nov 2026) |
+| 1 | Public marketing website (frontend only), docs, SEO, avatar roster (50) | **Complete** (site built and QA'd). Avatars were generated 50/50 on 30 Nov 2026, then deleted for workspace storage; regenerate after Prompt 4 with `docs/AVATAR_GENERATION_PROMPT.md` |
 | 2 | Supabase SSR auth (`/signup`, `/login`), app shell | Not started |
 | 3 | Generation pipeline: script (grok-4.7) → video job (Queues/Cron/Edge Functions) → poll → R2 | Not started |
 | 4 | Billing: Dodo Payments one-time checkout, verified webhook fulfils credits | Not started |
@@ -53,6 +53,7 @@ Functions.
 - Video cost basis: Lite 720p ≈ $0.03/s → ≈ $0.45 per 15 s video (xAI docs, 30 Nov 2026).
 
 ## Known open items / owner decisions needed
+- **Avatar portraits: 0/50 on disk.** Regenerate after Prompt 4 using `docs/AVATAR_GENERATION_PROMPT.md`. The site shows honest "Portrait pending" cards until then. Prompt 3 needs starting frames for image-to-video, so it must work without them or generate them first.
 - `/signup` and `/login` are linked from CTAs but are built in Prompt 2. **Do not deploy publicly before Prompt 2.**
 - `/api/contact` is built in Prompt 5; until then the form shows a truthful "not sent" error.
 - Showcase video licences are unconfirmed (see CONTENT_AND_ASSET_MANIFEST). Video 6 shows a real brand ("BoldFit").
