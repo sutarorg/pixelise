@@ -107,3 +107,10 @@ between that weren't covered. The "90% density" look comes from spacing, not CSS
 - `process` → `check`: consistent, **38/50**. Batch 3 (021–030) is complete; batch 4 is missing 034 and 040.
 - Visual review: 9 distinct adults (apparent ages 22–45). The Parenting & Family scenes contain **no children**: toys and a crib appear only as background props. Book spines and the whiteboard show no readable text; no logos or watermarks.
 - Production rebuild; `/ai-creators` reports "38 of 50 portraits are published"; `npm test` 30/30.
+
+## 10. Avatar run (CONTINUE #4, 30 November 2026)
+- Generated IND_CREATOR_034 (retry of the previous failure) and IND_CREATOR_040–048: 10 portraits, all successful.
+- Originals: 941×1672, and 1024×1536 / 1023×1537 for 044, 045 and 048. All were centre-cropped to 9:16.
+- `process` → `check`: consistent, **48/50**. Batch 4 (031–040) is complete. Batch 5 still needs IND_CREATOR_049 (Bhavna) and 050 (Tenzin).
+- Visual review: 10 distinct adults (apparent ages 26–42) across Education, Travel and Shopping settings. Parcels are plain and unbranded; no signage, text, logos or watermarks.
+- Production rebuild; `/ai-creators` reports "48 of 50 portraits are published"; `npm test` 30/30.
