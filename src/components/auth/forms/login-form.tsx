@@ -137,8 +137,7 @@ export function LoginForm({
             Sign in to Pixelise
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-[#5B4263]">
-            Pixelise keeps your session in a secure, httpOnly cookie, so you stay signed in on this
-            device until you sign out.
+            A secure httpOnly cookie keeps you signed in until sign out.
           </p>
         </div>
 
