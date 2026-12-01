@@ -6,7 +6,6 @@ import { Mail } from "lucide-react";
 import { AuthShell } from "@/components/auth/auth-shell";
 import {
   AuthAlert,
-  AuthModeTabs,
   Field,
   SubmitButton,
   authField,
@@ -133,15 +132,12 @@ export function LoginForm({
   return (
     <AuthShell mode="login">
       <div>
-        <AuthModeTabs active="login" next={next} />
-
-        <div className="mt-6">
+        <div>
           <h1 className="font-display text-[1.75rem] leading-tight font-bold tracking-[-0.025em] text-[#220D28] sm:text-[1.875rem]">
             Sign in to Pixelise
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-[#5B4263]">
-            Pixelise keeps your session in a secure, httpOnly cookie, so you stay signed in on this
-            device until you sign out.
+            A secure httpOnly cookie keeps you signed in until sign out.
           </p>
         </div>
 

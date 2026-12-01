@@ -4,9 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import {
   AlertCircle,
-  Building2,
   CheckCircle2,
-  ChevronDown,
   Eye,
   EyeOff,
   Lock,
@@ -17,7 +15,6 @@ import {
 import { AuthShell } from "@/components/auth/auth-shell";
 import {
   AuthAlert,
-  AuthModeTabs,
   CooldownButton,
   type CooldownHandle,
   Field,
@@ -28,7 +25,7 @@ import { PasswordField } from "@/components/auth/password-field";
 import { formatPrice, getPackage, type CreditPackage } from "@/config/packages";
 import { resendVerification, signUp } from "@/lib/auth/service";
 import { passwordLimits } from "@/lib/auth/password";
-import { businessTypes, fieldErrorsFrom, signupSchema } from "@/lib/auth/schemas";
+import { fieldErrorsFrom, signupSchema } from "@/lib/auth/schemas";
 import { normaliseEmail } from "@/lib/auth/redirects";
 import { cn } from "@/lib/utils";
 
@@ -37,8 +34,6 @@ type FormValues = {
   email: string;
   password: string;
   confirmPassword: string;
-  businessName: string;
-  businessType: string;
   termsAccepted: boolean;
 };
 
@@ -56,16 +51,8 @@ const FIELDS: (keyof FormValues)[] = [
   "email",
   "password",
   "confirmPassword",
-  "businessName",
-  "businessType",
   "termsAccepted",
 ];
-
-const VALUE_BADGES = [
-  "One-time credits",
-  "No subscription",
-  "15s 9:16 video",
-] as const;
 
 export function SignupForm({
   pack,
@@ -83,8 +70,6 @@ export function SignupForm({
     email: "",
     password: "",
     confirmPassword: "",
-    businessName: "",
-    businessType: "",
     termsAccepted: false,
   });
   const [touched, setTouched] = React.useState<Record<string, boolean>>({});
@@ -283,27 +268,13 @@ export function SignupForm({
   return (
     <AuthShell mode="signup" wide>
       <div>
-        <AuthModeTabs active="signup" next={next} />
-
-        <div className="mt-6">
+        <div>
           <h1 className="font-display text-[1.75rem] leading-tight font-bold tracking-[-0.025em] text-[#220D28] sm:text-[1.875rem]">
             Create your account
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-[#5B4263]">
-            One credit buys one finished 15-second ad. One-time INR packs — no subscription.
+            One-time INR packs — no subscription.
           </p>
-
-          <ul className="mt-3.5 flex flex-wrap gap-2" aria-label="Account highlights">
-            {VALUE_BADGES.map((item) => (
-              <li
-                key={item}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#F1DBE7] bg-[#FDF7FA] px-2.5 py-1 text-xs font-medium text-[#5B4263]"
-              >
-                <span className="size-1.5 rounded-full bg-[#FF25A4]" aria-hidden="true" />
-                {item}
-              </li>
-            ))}
-          </ul>
         </div>
 
         {selectedPack ? (
@@ -418,7 +389,7 @@ export function SignupForm({
             autoComplete="new-password"
             enterKeyHint="go"
             placeholder="Minimum 15 characters"
-            showChecklist
+            showGuidance={false}
           />
 
           <div>
@@ -482,60 +453,6 @@ export function SignupForm({
             ) : null}
           </div>
 
-          <fieldset className="rounded-xl border border-[#F1DBE7] bg-[#FDF7FA]/60 p-3.5">
-            <legend className="px-1 text-xs font-semibold uppercase tracking-[0.1em] text-[#5B4263]">
-              Business details (optional)
-            </legend>
-            <div className="mt-2 grid gap-3.5 sm:grid-cols-2">
-              <Field
-                label="Business name"
-                htmlFor={id("businessName")}
-                leftIcon={<Building2 className="size-4" />}
-                error={touched.businessName ? errors.businessName : undefined}
-              >
-                {(a11y) => (
-                  <input
-                    id={id("businessName")}
-                    name="businessName"
-                    type="text"
-                    autoComplete="organization"
-                    placeholder="Your brand or studio"
-                    maxLength={100}
-                    value={values.businessName}
-                    onChange={(e) => set("businessName", e.target.value)}
-                    className={cn(authField, "pl-10")}
-                    {...a11y}
-                  />
-                )}
-              </Field>
-              <Field label="Business type" htmlFor={id("businessType")}>
-                {(a11y) => (
-                  <div className="relative">
-                    <select
-                      id={id("businessType")}
-                      name="businessType"
-                      value={values.businessType}
-                      onChange={(e) => set("businessType", e.target.value)}
-                      className={cn(authField, "appearance-none pr-10")}
-                      {...a11y}
-                    >
-                      <option value="">Choose a type</option>
-                      {businessTypes.map((t) => (
-                        <option key={t.value} value={t.value}>
-                          {t.label}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown
-                      className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-[#695070]"
-                      aria-hidden="true"
-                    />
-                  </div>
-                )}
-              </Field>
-            </div>
-          </fieldset>
-
           <div>
             <div className="flex items-start gap-3 rounded-xl border border-[#F1DBE7] bg-white p-3.5">
               <input
@@ -566,10 +483,7 @@ export function SignupForm({
                   className="font-semibold text-[#9A2168] underline underline-offset-4 hover:text-[#7F1A56]"
                 >
                   Privacy Policy
-                </Link>
-                , and understand that Pixelise creators are{" "}
-                <strong className="font-semibold text-[#220D28]">AI-generated and fictional</strong>,
-                and the media shown is synthetic.{" "}
+                </Link>{" "}
                 <span className="text-[#D81286]" aria-hidden="true">
                   *
                 </span>
