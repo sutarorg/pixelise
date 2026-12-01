@@ -1,21 +1,31 @@
 import type { Metadata } from "next";
-import { pageMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { AlertTriangle, Check } from "lucide-react";
+import { pageMetadata } from "@/lib/metadata";
 import { PageHero } from "@/components/pages/page-hero";
 import { CtaBand } from "@/components/pages/cta-band";
 import { FaqAccordion } from "@/components/marketing/faq-accordion";
 import { ButtonLink } from "@/components/layout/button-link";
+import { JsonLd } from "@/components/layout/json-ld";
 import { workflowSteps } from "@/content/workflow";
 import { faqGroups } from "@/content/faq";
 import { videoSpec, creatorRoster } from "@/config/product";
-import { appRoutes } from "@/config/site";
+import { absoluteUrl, appRoutes, siteConfig } from "@/config/site";
+
+const DESCRIPTION =
+  "Discover how Pixelise transforms your product into realistic AI UGC video ads in five simple steps. Choose an Indian AI creator, generate scripts and create ready-to-publish videos.";
 
 export const metadata: Metadata = pageMetadata({
-  title: "How It Works — Product to AI UGC Video Ad in 5 Steps",
-  description:
-    "See how Pixelise turns a product into a 15-second, 720p vertical AI UGC ad: add your product, choose a fictional Indian AI creator, approve the script, generate and download.",
+  title: "How It Works",
+  description: DESCRIPTION,
   path: "/how-it-works",
+  keywords: [
+    "How AI UGC works",
+    "AI video creation process",
+    "AI UGC ads generator",
+    "create UGC ads",
+    "AI product advertisement",
+  ],
 });
 
 const specs = [
@@ -45,7 +55,7 @@ export default function HowItWorksPage() {
         eyebrow="How it works"
         title={"From product to ready\u2011to\u2011post ad in 5 simple steps."}
         description="Pixelise is a guided, self-serve flow. You stay in control of the product details and the script; the AI handles the camera, the creator and the edit."
-        crumbs={[{ label: "How it works", href: "/how-it-works" }]}
+        crumbs={[{ label: "How It Works", href: "/how-it-works" }]}
       >
         <ButtonLink href={appRoutes.signup} size="lg">Create Your First Ad</ButtonLink>
       </PageHero>
@@ -127,6 +137,17 @@ export default function HowItWorksPage() {
       ) : null}
 
       <CtaBand secondary={{ label: "See pricing", href: "/pricing" }} />
+
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "WebPage",
+          name: "How It Works | Pixelise",
+          description: DESCRIPTION,
+          url: absoluteUrl("/how-it-works"),
+          isPartOf: { "@type": "WebSite", name: siteConfig.name, url: siteConfig.url },
+        }}
+      />
     </>
   );
 }

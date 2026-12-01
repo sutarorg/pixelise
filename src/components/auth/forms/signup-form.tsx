@@ -479,7 +479,7 @@ export function SignupForm({
                 </Link>{" "}
                 and{" "}
                 <Link
-                  href="/privacy"
+                  href="/privacy-policy"
                   className="font-semibold text-[#9A2168] underline underline-offset-4 hover:text-[#7F1A56]"
                 >
                   Privacy Policy

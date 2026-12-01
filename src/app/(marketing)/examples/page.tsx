@@ -1,19 +1,26 @@
 import type { Metadata } from "next";
-import { pageMetadata } from "@/lib/metadata";
 import Link from "next/link";
+import { pageMetadata } from "@/lib/metadata";
 import { PageHero } from "@/components/pages/page-hero";
 import { CtaBand } from "@/components/pages/cta-band";
 import { ExamplesGrid } from "@/components/pages/examples-grid";
 import { JsonLd } from "@/components/layout/json-ld";
 import { showcaseVideos } from "@/content/showcase";
-import { absoluteUrl } from "@/config/site";
+import { absoluteUrl, siteConfig } from "@/config/site";
 import { videoSpec } from "@/config/product";
 
+const DESCRIPTION =
+  "Watch example AI UGC-style vertical video ads across beauty, fashion, footwear and beverages, and see what a Pixelise creator-style ad looks like.";
+
 export const metadata: Metadata = pageMetadata({
-  title: "Examples — AI UGC Video Ad Samples",
-  description:
-    "Watch example AI UGC-style vertical video ads across beauty, fashion, footwear and beverages, and see what a Pixelise creator-style ad looks like.",
+  title: "Examples",
+  description: DESCRIPTION,
   path: "/examples",
+  keywords: [
+    "AI UGC video examples",
+    "AI video ad samples",
+    "Indian AI creator ads",
+  ],
 });
 
 export default function ExamplesPage() {
@@ -47,18 +54,28 @@ export default function ExamplesPage() {
           </div>
         </div>
       </section>
-      <CtaBand secondary={{ label: "Browse creators", href: "/ai-creators" }} />
+      <CtaBand secondary={{ label: "Browse creators", href: "/creators" }} />
       <JsonLd
-        data={showcaseVideos.map((v) => ({
-          "@context": "https://schema.org",
-          "@type": "VideoObject",
-          name: `${v.title} — AI UGC-style example ad`,
-          description: v.description,
-          thumbnailUrl: absoluteUrl(v.poster),
-          contentUrl: absoluteUrl(v.src),
-          duration: `PT${Math.round(v.durationSeconds)}S`,
-          uploadDate: "2026-11-30",
-        }))}
+        data={[
+          {
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            name: "Examples | Pixelise",
+            description: DESCRIPTION,
+            url: absoluteUrl("/examples"),
+            isPartOf: { "@type": "WebSite", name: siteConfig.name, url: siteConfig.url },
+          },
+          ...showcaseVideos.map((v) => ({
+            "@context": "https://schema.org",
+            "@type": "VideoObject",
+            name: `${v.title} — AI UGC-style example ad`,
+            description: v.description,
+            thumbnailUrl: absoluteUrl(v.poster),
+            contentUrl: absoluteUrl(v.src),
+            duration: `PT${Math.round(v.durationSeconds)}S`,
+            uploadDate: "2026-11-30",
+          })),
+        ]}
       />
     </>
   );

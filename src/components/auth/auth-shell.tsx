@@ -352,7 +352,7 @@ export function AuthShell({
                   Terms of Service
                 </Link>
                 <Link
-                  href="/privacy"
+                  href="/privacy-policy"
                   className="font-medium text-[#5B4263] underline-offset-4 hover:text-[#9A2168] hover:underline"
                 >
                   Privacy Policy

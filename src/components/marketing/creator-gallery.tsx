@@ -40,7 +40,7 @@ export function CreatorGallery() {
             : "Every creator shown is a fictional, AI-generated adult persona."}
         </p>
         <div className="mt-6 flex justify-center">
-          <ButtonLink href="/ai-creators" variant="outline" size="md">
+          <ButtonLink href="/creators" variant="outline" size="md">
             View all {creatorRoster.total} Creators
           </ButtonLink>
         </div>

@@ -1,17 +1,27 @@
 import type { Metadata } from "next";
-import { pageMetadata } from "@/lib/metadata";
 import Link from "next/link";
+import { pageMetadata } from "@/lib/metadata";
 import { PageHero } from "@/components/pages/page-hero";
 import { CtaBand } from "@/components/pages/cta-band";
 import { FaqAccordion } from "@/components/marketing/faq-accordion";
 import { JsonLd } from "@/components/layout/json-ld";
 import { allFaqItems, faqGroups } from "@/content/faq";
+import { absoluteUrl, siteConfig } from "@/config/site";
+
+const DESCRIPTION =
+  "Find answers to common questions about Pixelise, including AI UGC video generation, Indian AI creators, pricing, credits, video quality, payments and account management.";
 
 export const metadata: Metadata = pageMetadata({
-  title: "FAQ — AI Creators, Videos, Credits and Refunds",
-  description:
-    "Answers about Pixelise: fictional Indian AI creators, 15-second 720p vertical videos, one-time credit packs, refunds, usage rights, privacy and AI disclosure.",
+  title: "FAQ",
+  description: DESCRIPTION,
   path: "/faq",
+  keywords: [
+    "Pixelise FAQ",
+    "AI UGC questions",
+    "AI video generator help",
+    "AI UGC pricing questions",
+    "AI creator platform support",
+  ],
 });
 
 export default function FaqPage() {
@@ -51,15 +61,25 @@ export default function FaqPage() {
       </section>
       <CtaBand />
       <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          mainEntity: allFaqItems.map((f) => ({
-            "@type": "Question",
-            name: f.question,
-            acceptedAnswer: { "@type": "Answer", text: f.answer.join(" ") },
-          })),
-        }}
+        data={[
+          {
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            name: "FAQ | Pixelise",
+            description: DESCRIPTION,
+            url: absoluteUrl("/faq"),
+            isPartOf: { "@type": "WebSite", name: siteConfig.name, url: siteConfig.url },
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: allFaqItems.map((f) => ({
+              "@type": "Question",
+              name: f.question,
+              acceptedAnswer: { "@type": "Answer", text: f.answer.join(" ") },
+            })),
+          },
+        ]}
       />
     </>
   );

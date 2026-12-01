@@ -3,8 +3,8 @@ import { AdminGuard } from "@/components/admin/admin-guard";
 
 export const metadata: Metadata = {
   title: {
-    default: "Admin · Pixelise",
-    template: "%s · Pixelise Admin",
+    default: "Admin",
+    template: "%s | Pixelise Admin",
   },
   description:
     "Pixelise operations console: users, creators, products, generations, billing and content management.",

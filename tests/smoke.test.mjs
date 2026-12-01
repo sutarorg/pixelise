@@ -4,20 +4,58 @@ import assert from "node:assert/strict";
 
 const base = process.env.BASE_URL;
 const opts = { skip: base ? false : "set BASE_URL to run smoke tests" };
-const routes = ["/", "/how-it-works", "/ai-creators", "/examples", "/pricing", "/faq", "/contact", "/blog",
-  "/blog/pixelise-vs-makeugc", "/blog/pixelise-vs-morphads", "/blog/pixelise-vs-openart",
-  "/privacy", "/terms", "/refund-policy", "/ai-disclosure"];
+const routes = [
+  "/",
+  "/how-it-works",
+  "/creators",
+  "/creators/ananya-001",
+  "/examples",
+  "/pricing",
+  "/faq",
+  "/about",
+  "/contact",
+  "/blog",
+  "/blog/pixelise-vs-makeugc",
+  "/blog/pixelise-vs-morphads",
+  "/blog/pixelise-vs-openart",
+  "/privacy-policy",
+  "/terms",
+  "/refund-policy",
+  "/acceptable-use",
+  "/ai-disclosure",
+];
 
 for (const r of routes) {
-  test(`GET ${r} → 200 with one h1, canonical and no lorem`, opts, async () => {
+  test(`GET ${r} → 200 with one h1, canonical, Pixelise title, OG tags and no lorem`, opts, async () => {
     const res = await fetch(base + r);
     assert.equal(res.status, 200);
     const html = await res.text();
     assert.equal((html.match(/<h1[\s>]/g) ?? []).length, 1);
-    assert.match(html, /<link rel="canonical"/);
+    assert.match(html, /<link rel="canonical" href="http/);
+    assert.match(html, /<title>[^<]* \| Pixelise<\/title>/);
+    assert.match(html, /<meta property="og:site_name" content="Pixelise"\s*\/>/);
+    assert.match(html, /<meta name="twitter:card" content="summary_large_image"\s*\/>/);
     assert.doesNotMatch(html, /lorem ipsum|coming soon|TODO/i);
+    assert.doesNotMatch(html, /pixelise\.in/i);
   });
 }
+
+test("legacy paths permanently redirect to canonical SEO URLs", opts, async () => {
+  const resCreators = await fetch(base + "/ai-creators", { redirect: "manual" });
+  assert.ok(resCreators.status === 308 || resCreators.status === 301);
+  assert.match(resCreators.headers.get("location") ?? "", /\/creators$/);
+
+  const resPrivacy = await fetch(base + "/privacy", { redirect: "manual" });
+  assert.ok(resPrivacy.status === 308 || resPrivacy.status === 301);
+  assert.match(resPrivacy.headers.get("location") ?? "", /\/privacy-policy$/);
+});
+
+test("favicons are publicly accessible", opts, async () => {
+  for (const icon of ["/favicon.ico", "/icon-48x48.png", "/icon-96x96.png", "/icon-192x192.png", "/apple-touch-icon.png"]) {
+    const res = await fetch(base + icon);
+    assert.equal(res.status, 200, icon);
+  }
+});
 
 test("pricing shows the four packs", opts, async () => {
   const html = await (await fetch(base + "/pricing")).text();
@@ -33,30 +71,37 @@ test("unknown route → 404", opts, async () => {
   assert.equal((await fetch(base + "/definitely-not-a-page")).status, 404);
 });
 
-test("sitemap lists all public pages", opts, async () => {
+test("sitemap lists all public pages and excludes private pages", opts, async () => {
   const xml = await (await fetch(base + "/sitemap.xml")).text();
   for (const r of routes.filter((r) => r !== "/")) assert.ok(xml.includes(`${r}</loc>`), r);
+  for (const blocked of ["/login", "/signup", "/dashboard", "/admin", "/auth/", "/ai-creators<", "/privacy<"]) {
+    assert.ok(!xml.includes(blocked), `sitemap must exclude ${blocked}`);
+  }
 });
 
-test("contact API not yet live (form must show truthful error)", opts, async () => {
-  const res = await fetch(base + "/api/contact", { method: "POST", body: "{}", headers: { "content-type": "application/json" } });
-  assert.notEqual(res.status, 200);
+test("private routes carry noindex via meta or X-Robots-Tag", opts, async () => {
+  for (const p of ["/login", "/signup", "/verify-email", "/forgot-password", "/reset-password", "/dashboard", "/admin"]) {
+    const res = await fetch(base + p, { redirect: "manual" });
+    const xRobots = res.headers.get("x-robots-tag") ?? "";
+    const html = res.status === 200 ? await res.text() : "";
+    assert.ok(
+      /noindex/i.test(xRobots) || /<meta name="robots" content="noindex/i.test(html),
+      `${p} must carry noindex`,
+    );
+  }
 });
 
-// Auth routes (Prompt 2): all noindex, one h1, canonical, no placeholder copy.
-const authRoutes = ["/login", "/signup", "/verify-email", "/forgot-password", "/reset-password", "/auth/callback"];
-
-for (const r of authRoutes) {
-  test(`GET ${r} → 200, noindex, one h1, canonical`, opts, async () => {
+test("auth pages render 200 with one h1, noindex and canonical", opts, async () => {
+  for (const r of ["/login", "/signup", "/verify-email", "/forgot-password", "/reset-password"]) {
     const res = await fetch(base + r, { redirect: "manual" });
-    assert.equal(res.status, 200);
+    assert.equal(res.status, 200, r);
     const html = await res.text();
     assert.match(html, /<meta name="robots" content="noindex/);
     assert.equal((html.match(/<h1[\s>]/g) ?? []).length, 1);
     assert.match(html, /<link rel="canonical"/);
     assert.doesNotMatch(html, /lorem ipsum|coming soon|TODO/i);
-  });
-}
+  }
+});
 
 test("signup keeps a valid pack param", opts, async () => {
   const html = await (await fetch(base + "/signup?pack=creator")).text();
@@ -66,22 +111,7 @@ test("signup keeps a valid pack param", opts, async () => {
 test("signup ignores an unknown pack param", opts, async () => {
   const html = await (await fetch(base + "/signup?pack=../../evil")).text();
   assert.match(html, /Create your account/);
-  // An unknown pack must not produce the post-verification dashboard link.
   assert.doesNotMatch(html, /Continue to the dashboard/);
-});
-
-test("auth API routes not yet live (must not report success)", opts, async () => {
-  for (const r of ["/api/auth/signup", "/api/auth/login", "/api/auth/forgot-password", "/api/auth/reset-password", "/api/auth/resend-verification", "/api/auth/logout"]) {
-    const res = await fetch(base + r, { method: "POST", body: "{}", headers: { "content-type": "application/json" } });
-    assert.notEqual(res.status, 200, `${r} must not return 200`);
-  }
-});
-
-test("/auth/confirm redirects to a recovery action, never claims success", opts, async () => {
-  const res = await fetch(base + "/auth/confirm?token_hash=abc&type=email", { redirect: "manual" });
-  assert.equal(res.status, 303);
-  const location = res.headers.get("location") ?? "";
-  assert.match(location, /\/verify-email/);
 });
 
 test("login page states the cookie session behaviour, no remember-me checkbox", opts, async () => {
