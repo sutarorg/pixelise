@@ -235,52 +235,6 @@ as $$
   end;
 $$;
 
--- Add purchase credits. Called only inside the verified Dodo fulfilment txn.
-create or replace function public.add_purchase_credits(
-  p_purchase_id uuid, p_idempotency_key text, p_amount integer
-)
-returns boolean
-language plpgsql
-security definer
-set search_path = ''
-as $$
-  declare
-    v_purchase public.purchases;
-    v_wallet public.credit_wallets;
-  begin
-    select * into v_purchase from public.purchases where id = p_purchase_id;
-    if not found then
-      raise exception 'purchase not found' using errcode = '22023';
-    end if;
-    if v_purchase.fulfilled_at is not null then
-      return false;  -- already fulfilled — idempotent no-op
-    end if;
-
-    select * into v_wallet from public.credit_wallets
-    where user_id = v_purchase.user_id for update;
-    if not found then
-      insert into public.credit_wallets (user_id) values (v_purchase.user_id)
-      returning * into v_wallet;
-    end if;
-
-    insert into public.credit_transactions
-      (user_id, type, amount, balance_after, idempotency_key, source_ref, reason)
-    values
-      (v_purchase.user_id, 'purchased', p_amount, v_wallet.available + p_amount,
-       p_idempotency_key, p_purchase_id::text, 'credits granted on verified payment');
-
-    update public.credit_wallets
-    set available = available + p_amount, updated_at = now()
-    where id = v_wallet.id;
-
-    update public.purchases
-    set fulfilled_at = now(), credits_granted = p_amount
-    where id = p_purchase_id;
-
-    return true;
-  end;
-$$;
-
 -- Admin adjustment: requires actor + reason, writes an audit entry.
 create or replace function public.admin_adjust_credits(
   p_user_id uuid, p_amount integer, p_reason text, p_actor text
