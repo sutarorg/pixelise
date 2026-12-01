@@ -1,7 +1,7 @@
 # Content and asset manifest
 
 > Every media asset and externally sourced content item in the repo, with provenance and status.
-> Update (append) in later prompts. Last updated: 30 November 2026 (Prompt 1).
+> Update (append) in later prompts. Last updated: 1 December 2026 (50/50 avatars regenerated).
 
 ## 1. Owner-supplied Google Drive files
 Downloaded on 30 Nov 2026 through the connected Google Drive with the owner's own permissions. Nothing was bypassed
@@ -41,7 +41,7 @@ with real Pixelise outputs after Prompt 3.
 | Asset | Path | Provenance | Notes |
 |---|---|---|---|
 | Hero mosaic | `public/media/hero/hero-mosaic.webp` (109,334 B); original `docs/reference/hero-mosaic-original.png` | Arena built-in image generation, 30 Nov 2026 (image session 1, image 1) | 3×3 grid of 8 fictional AI creators around a dark empty centre; no text, no real people. Alt text describes it as AI-generated |
-| Avatars IND_CREATOR_001–050 | `public/media/avatars/<ID>.webp` (600×1067), starting frames `assets/avatars/start/<ID>.jpg` (720×1280); originals git-ignored | **Not present (0/50).** Generated with Arena's image tool on 30 Nov 2026, then deleted (files and git history) on owner request for workspace storage. Regenerate after Prompt 4 with `docs/AVATAR_GENERATION_PROMPT.md` | Status per ID in `docs/AVATAR_GENERATION_MANIFEST.md` and `public/media/avatars/manifest.json` |
+| Avatars IND_CREATOR_001–050 | `public/media/avatars/<ID>.webp` (600×1067), starting frames `assets/avatars/start/<ID>.jpg` (720×1280); originals git-ignored | **50/50 generated and verified (1 Dec 2026).** Regenerated with Arena's image tool (`768×1376` originals, deleted after processing per storage note); WebP previews 3.3 MB total, JPEG starting frames 12 MB total | Status per ID in `docs/AVATAR_GENERATION_MANIFEST.md` and `public/media/avatars/manifest.json` |
 | OG images | `/opengraph-image`, `/blog/<slug>/opengraph-image` | Rendered at build time with `next/og` from text and brand colours | No photos |
 | Favicon | `src/app/icon.svg` | Hand-written SVG (pink play mark) | — |
 
