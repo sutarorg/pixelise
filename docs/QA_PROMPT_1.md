@@ -128,3 +128,17 @@ between that weren't covered. The "90% density" look comes from spacing, not CSS
 - `node scripts/avatars.mjs sync` → 0/50, all `pending`. The site automatically returns to the honest pending state: the homepage grid is hidden with a "0 of 50" note, the feature card shows category chips, and `/ai-creators` shows "Portrait pending" cards.
 - Regeneration is planned after Prompt 4 using `docs/AVATAR_GENERATION_PROMPT.md`. Personas, IDs and the pipeline are unchanged.
 - Sections 6–11 above record the original generation runs for reference.
+
+## 13. Avatar regeneration complete (1 December 2026)
+- Regenerated all 50 creator portraits (`IND_CREATOR_001`–`050`) with Arena's built-in image tool (`768×1376` originals, one portrait per call, max 10 per turn) following `docs/AVATAR_GENERATION_PROMPT.md`.
+- Visual QA rejected and regenerated 5 portraits during batching to enforce strict compliance:
+  - `IND_CREATOR_029` and `IND_CREATOR_030` (prop/container text labels in initial batch 3).
+  - `IND_CREATOR_033` (printed `"PARENTHOOD PLANNER"` cover text in initial batch 4).
+  - `IND_CREATOR_040` (two out-of-focus background people behind the glass partition in initial batch 5).
+  - `IND_CREATOR_049` (illegible cursive scribbles in a held notebook on the first attempt).
+- Full 50-portrait contact-sheet review: 50 distinct fictional adults (apparent ages ~22–45), 5 per category in spec order, head-to-mid-torso centred with generous headroom, zero children anywhere, zero text/letters/signage/logos/watermarks, strictly one person per image.
+- `node scripts/avatars.mjs process` → 50 WebP previews (`600×1067`, 3.3 MB total in `public/media/avatars/`) + 50 JPEG starting frames (`720×1280`, 12 MB total in `assets/avatars/start/`). Processed originals (`assets/avatars/originals/*.png`) were removed after processing per storage instructions.
+- `node scripts/avatars.mjs check` → `avatar manifest consistent` (**50/50 generated**).
+- Automated checks: `npm test` → 42 passed, 0 failed, 31 skipped (`BASE_URL` smoke tests); `npm run lint` → 0 errors (1 pre-existing warning in `src/app/admin/examples/page.tsx`); `npx next typegen && npm run typecheck` → 0 errors.
+- Note: `npm run build` (`next build`) was blocked inside this sandbox because `fonts.googleapis.com` (`next/font/google`) is outside the sandbox's outbound allowlist; verify full production build and `BASE_URL` smoke tests in CI / Vercel deployment.
+

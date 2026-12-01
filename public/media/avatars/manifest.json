@@ -2,7 +2,7 @@
   "version": 1,
   "updated": "2026-12-01",
   "total": 50,
-  "generated": 46,
+  "generated": 50,
   "creators": [
     {
       "id": "IND_CREATOR_001",
@@ -441,7 +441,7 @@
       "presentation": "feminine",
       "previewImage": "/media/avatars/IND_CREATOR_040.webp",
       "generationBatch": 4,
-      "status": "pending",
+      "status": "generated",
       "synthetic": true
     },
     {
@@ -529,7 +529,7 @@
       "presentation": "masculine",
       "previewImage": "/media/avatars/IND_CREATOR_048.webp",
       "generationBatch": 5,
-      "status": "pending",
+      "status": "generated",
       "synthetic": true
     },
     {
@@ -540,7 +540,7 @@
       "presentation": "feminine",
       "previewImage": "/media/avatars/IND_CREATOR_049.webp",
       "generationBatch": 5,
-      "status": "pending",
+      "status": "generated",
       "synthetic": true
     },
     {
@@ -551,7 +551,7 @@
       "presentation": "masculine",
       "previewImage": "/media/avatars/IND_CREATOR_050.webp",
       "generationBatch": 5,
-      "status": "pending",
+      "status": "generated",
       "synthetic": true
     }
   ]
