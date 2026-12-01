@@ -2,7 +2,7 @@
   "version": 1,
   "updated": "2026-12-01",
   "total": 50,
-  "generated": 20,
+  "generated": 28,
   "creators": [
     {
       "id": "IND_CREATOR_001",
@@ -232,7 +232,7 @@
       "presentation": "feminine",
       "previewImage": "/media/avatars/IND_CREATOR_021.webp",
       "generationBatch": 3,
-      "status": "pending",
+      "status": "generated",
       "synthetic": true
     },
     {
@@ -243,7 +243,7 @@
       "presentation": "masculine",
       "previewImage": "/media/avatars/IND_CREATOR_022.webp",
       "generationBatch": 3,
-      "status": "pending",
+      "status": "generated",
       "synthetic": true
     },
     {
@@ -254,7 +254,7 @@
       "presentation": "feminine",
       "previewImage": "/media/avatars/IND_CREATOR_023.webp",
       "generationBatch": 3,
-      "status": "pending",
+      "status": "generated",
       "synthetic": true
     },
     {
@@ -265,7 +265,7 @@
       "presentation": "masculine",
       "previewImage": "/media/avatars/IND_CREATOR_024.webp",
       "generationBatch": 3,
-      "status": "pending",
+      "status": "generated",
       "synthetic": true
     },
     {
@@ -276,7 +276,7 @@
       "presentation": "feminine",
       "previewImage": "/media/avatars/IND_CREATOR_025.webp",
       "generationBatch": 3,
-      "status": "pending",
+      "status": "generated",
       "synthetic": true
     },
     {
@@ -287,7 +287,7 @@
       "presentation": "feminine",
       "previewImage": "/media/avatars/IND_CREATOR_026.webp",
       "generationBatch": 3,
-      "status": "pending",
+      "status": "generated",
       "synthetic": true
     },
     {
@@ -298,7 +298,7 @@
       "presentation": "masculine",
       "previewImage": "/media/avatars/IND_CREATOR_027.webp",
       "generationBatch": 3,
-      "status": "pending",
+      "status": "generated",
       "synthetic": true
     },
     {
@@ -309,7 +309,7 @@
       "presentation": "feminine",
       "previewImage": "/media/avatars/IND_CREATOR_028.webp",
       "generationBatch": 3,
-      "status": "pending",
+      "status": "generated",
       "synthetic": true
     },
     {
