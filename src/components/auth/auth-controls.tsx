@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { AlertCircle, CheckCircle2, Info, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -107,50 +106,6 @@ export function Field({
         </p>
       ) : null}
     </div>
-  );
-}
-
-/** Segmented navigation switch between Sign in and Create account. */
-export function AuthModeTabs({
-  active,
-  next,
-}: {
-  active: "login" | "signup";
-  next?: string | null;
-}) {
-  const loginHref = next ? `/login?next=${encodeURIComponent(next)}` : "/login";
-  const signupHref = next ? `/signup?next=${encodeURIComponent(next)}` : "/signup";
-
-  return (
-    <nav
-      aria-label="Authentication mode"
-      className="grid grid-cols-2 gap-1 rounded-xl border border-[#F1DBE7] bg-[#FDF7FA] p-1"
-    >
-      <Link
-        href={loginHref}
-        aria-current={active === "login" ? "page" : undefined}
-        className={cn(
-          "inline-flex h-9 items-center justify-center rounded-lg text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B02A78] motion-reduce:transition-none",
-          active === "login"
-            ? "bg-white text-[#220D28] shadow-[0_2px_8px_-2px_rgba(34,13,40,0.12)] ring-1 ring-[#F1DBE7]"
-            : "text-[#5B4263] hover:text-[#220D28]",
-        )}
-      >
-        Sign in
-      </Link>
-      <Link
-        href={signupHref}
-        aria-current={active === "signup" ? "page" : undefined}
-        className={cn(
-          "inline-flex h-9 items-center justify-center rounded-lg text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B02A78] motion-reduce:transition-none",
-          active === "signup"
-            ? "bg-white text-[#220D28] shadow-[0_2px_8px_-2px_rgba(34,13,40,0.12)] ring-1 ring-[#F1DBE7]"
-            : "text-[#5B4263] hover:text-[#220D28]",
-        )}
-      >
-        Create account
-      </Link>
-    </nav>
   );
 }
 

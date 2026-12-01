@@ -18,8 +18,7 @@ import { cn } from "@/lib/utils";
  *
  * Desktop (>= lg):
  * - Left (~47%): Dark plum/magenta brand showcase with Pixelise logo, editorial
- *   headline, 4 verified benefits, 3 fanned AI creator showcase cards, a
- *   non-attributed product-value callout, and a 3-column verified facts strip.
+ *   headline, 4 concise benefits, and 3 fanned AI creator showcase cards.
  * - Right (~53%): Clean white form workspace with balanced vertical rhythm.
  *
  * Tablet & Mobile (< lg):
@@ -35,6 +34,13 @@ type BenefitItem = {
   text: string;
 };
 
+const SHARED_SHORT_BENEFITS: readonly BenefitItem[] = [
+  { icon: "users", text: `${creatorRoster.total} synthetic creators across ${creatorRoster.categories} categories` },
+  { icon: "video", text: `${videoSpec.durationSeconds}s vertical ${videoSpec.resolution} MP4 ads with voice` },
+  { icon: "card", text: "One-time INR packs — no subscription" },
+  { icon: "shield", text: "Transparent AI disclosure on every ad" },
+];
+
 const MODE_COPY: Record<
   AuthShellMode,
   {
@@ -44,8 +50,6 @@ const MODE_COPY: Record<
     headlineEnd?: string;
     subheadline: string;
     benefits: readonly BenefitItem[];
-    spotlightEyebrow: string;
-    spotlightBody: string;
   }
 > = {
   login: {
@@ -55,15 +59,7 @@ const MODE_COPY: Record<
     headlineEnd: "in minutes",
     subheadline:
       "Turn product photos and scripts into studio-ready 9:16 vertical videos with Indian AI creators.",
-    benefits: [
-      { icon: "users", text: `${creatorRoster.total} synthetic Indian AI creators across ${creatorRoster.categories} categories` },
-      { icon: "video", text: `${videoSpec.durationSeconds}-second ${videoSpec.aspectRatio} vertical ${videoSpec.resolution} MP4 ads with voice` },
-      { icon: "card", text: "One-time INR credit packs — no recurring subscription" },
-      { icon: "shield", text: "Transparent AI disclosure built into every deliverable" },
-    ],
-    spotlightEyebrow: "Built for D2C creative testing",
-    spotlightBody:
-      "Generate creator-style product showcases without studio shoots, courier delays, or talent retainers — one credit delivers one finished ad.",
+    benefits: SHARED_SHORT_BENEFITS,
   },
   signup: {
     eyebrow: "Start producing AI UGC",
@@ -73,14 +69,11 @@ const MODE_COPY: Record<
     subheadline:
       "Pick a synthetic creator, describe your product angle, and receive a ready-to-post vertical video.",
     benefits: [
-      { icon: "sparkles", text: "Brief a creator in minutes from a product photo or prompt" },
-      { icon: "users", text: `Roster of ${creatorRoster.total} adult AI personas across ${creatorRoster.categories} niches` },
-      { icon: "card", text: "Pay per credit pack in INR — one credit buys one finished ad" },
-      { icon: "shield", text: "Creators are clearly labelled synthetic & fictional by design" },
+      { icon: "sparkles", text: "Brief from a product photo or prompt" },
+      { icon: "users", text: `${creatorRoster.total} adult AI personas across ${creatorRoster.categories} niches` },
+      { icon: "card", text: "INR credit packs — 1 credit per ad" },
+      { icon: "shield", text: "Clearly labelled synthetic creators" },
     ],
-    spotlightEyebrow: "Simple credit economics",
-    spotlightBody:
-      "Credits are reserved only while your video generates and captured only on verified delivery — failed runs release your credit automatically.",
   },
   verify: {
     eyebrow: "Account verification",
@@ -89,15 +82,7 @@ const MODE_COPY: Record<
     headlineEnd: "is ready",
     subheadline:
       "Confirming your inbox protects your account, receipts, and credit ledger before you begin.",
-    benefits: [
-      { icon: "shield", text: "Verified email protects account recovery and billing receipts" },
-      { icon: "clock", text: "Single-use verification links expire quickly for security" },
-      { icon: "users", text: `Full access to ${creatorRoster.total} synthetic Indian AI creators once signed in` },
-      { icon: "card", text: "One-time credit packs starting at ₹499 for 2 ads" },
-    ],
-    spotlightEyebrow: "Security by default",
-    spotlightBody:
-      "Pixelise uses single-use confirmation links and server-verified sessions so only you can access your workspace and credit wallet.",
+    benefits: SHARED_SHORT_BENEFITS,
   },
   recovery: {
     eyebrow: "Account security",
@@ -106,15 +91,7 @@ const MODE_COPY: Record<
     headlineEnd: "workspace",
     subheadline:
       "Reset links are single-use and time-limited to keep your projects, products, and credits secure.",
-    benefits: [
-      { icon: "shield", text: "NIST SP 800-63B-4 length-first password protection (15+ chars)" },
-      { icon: "clock", text: "Single-use recovery links automatically invalidate once used" },
-      { icon: "video", text: "All saved products, scripts, and generated ads remain intact" },
-      { icon: "card", text: "Credit ledger and payment history stay protected on our server" },
-    ],
-    spotlightEyebrow: "Passphrases beat complexity",
-    spotlightBody:
-      "Choose a memorable 15+ character passphrase — spaces are welcome, and no arbitrary symbol or uppercase juggling is required.",
+    benefits: SHARED_SHORT_BENEFITS,
   },
 };
 
@@ -147,12 +124,6 @@ const SHOWCASE_CARDS = [
   },
 ] as const;
 
-const VERIFIED_STATS = [
-  { value: `${creatorRoster.total}`, label: `${creatorRoster.categories} creator niches` },
-  { value: `${videoSpec.durationSeconds}s · ${videoSpec.aspectRatio}`, label: `${videoSpec.resolution} MP4 with audio` },
-  { value: "1 Credit", label: "Per finished ad" },
-] as const;
-
 function BenefitIcon({ icon }: { icon: BenefitItem["icon"] }) {
   const cls = "size-3.5 text-[#FF77C6]";
   switch (icon) {
@@ -177,7 +148,7 @@ function BrandShowcasePanel({ mode }: { mode: AuthShellMode }) {
   return (
     <aside
       aria-label="About Pixelise"
-      className="relative hidden overflow-hidden border-r border-white/10 bg-[#160A1D] text-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:justify-between lg:overflow-y-auto"
+      className="relative hidden overflow-hidden border-r border-white/10 bg-[#160A1D] text-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:overflow-y-auto"
     >
       {/* Layered dark plum → magenta ambient gradient */}
       <div
@@ -194,7 +165,7 @@ function BrandShowcasePanel({ mode }: { mode: AuthShellMode }) {
         <div className="absolute -bottom-24 -left-24 size-72 rounded-full bg-[#B02A78]/20 blur-3xl" />
       </div>
 
-      <div className="relative z-10 flex h-full flex-col justify-between gap-4 px-7 py-6 xl:gap-5 xl:px-11 xl:py-8">
+      <div className="relative z-10 flex min-h-full flex-col px-7 py-6 xl:px-11 xl:py-8">
         {/* Top bar: Official Pixelise logo + subtle site return */}
         <div className="flex items-center justify-between gap-4">
           <Logo className="text-white" />
@@ -207,105 +178,76 @@ function BrandShowcasePanel({ mode }: { mode: AuthShellMode }) {
           </Link>
         </div>
 
-        {/* Hero headline + 4 benefit rows */}
-        <div className="max-w-[460px]">
-          <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-[#FF8FD0]">
-            {copy.eyebrow}
-          </p>
-          <h2 className="mt-2 font-display text-[1.75rem] leading-[1.12] font-bold tracking-[-0.03em] text-white xl:text-[2.125rem]">
-            {copy.headlineStart}{" "}
-            <span className="bg-gradient-to-r from-[#FF4BB6] via-[#FF77C6] to-[#FFC2E6] bg-clip-text text-transparent">
-              {copy.headlineAccent}
-            </span>
-            {copy.headlineEnd ? ` ${copy.headlineEnd}` : null}
-          </h2>
-          <p className="mt-2 text-[0.875rem] leading-relaxed text-[#D6BFD0] xl:text-[0.9375rem]">
-            {copy.subheadline}
-          </p>
-
-          <ul className="mt-3.5 space-y-2 xl:mt-4 xl:space-y-2.5">
-            {copy.benefits.map((b) => (
-              <li
-                key={b.text}
-                className="flex items-start gap-2.5 text-[0.8125rem] leading-snug text-[#F3E8EF] xl:text-[0.875rem]"
-              >
-                <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md bg-[#FF25A4]/15 ring-1 ring-[#FF25A4]/30">
-                  <BenefitIcon icon={b.icon} />
-                </span>
-                <span>{b.text}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Floating 3-Card Creator Product Showcase (decorative preview, no fake player) */}
-        <div
-          aria-hidden="true"
-          className="relative mx-auto flex w-full max-w-[460px] items-center justify-center py-1"
-        >
-          <div className="flex items-end justify-center gap-2 xl:gap-2.5">
-            {SHOWCASE_CARDS.map((card) => (
-              <div
-                key={card.id}
-                className={cn(
-                  "group relative aspect-[4/5] w-[118px] overflow-hidden rounded-2xl border border-white/20 bg-[#220D28] shadow-[0_22px_45px_-16px_rgba(0,0,0,0.85)] transition-transform duration-300 xl:w-[138px]",
-                  card.className,
-                )}
-              >
-                <Image
-                  src={card.src}
-                  alt=""
-                  fill
-                  sizes="(min-width: 1280px) 138px, 118px"
-                  className="object-cover object-top"
-                  priority={mode === "login" || mode === "signup"}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#160A1D]/95 via-[#160A1D]/20 to-transparent" />
-                <div className="absolute top-2 left-2 rounded-full bg-[#160A1D]/75 px-1.5 py-0.5 text-[0.625rem] font-medium text-[#EADAE4] ring-1 ring-white/15 backdrop-blur-sm">
-                  AI Creator
-                </div>
-                <div className="absolute inset-x-2 bottom-2">
-                  <p className="font-display text-[0.6875rem] leading-tight font-semibold text-white xl:text-[0.75rem]">
-                    {card.product}
-                  </p>
-                  <p className="mt-0.5 text-[0.625rem] text-[#D6BFD0] xl:text-[0.6875rem]">
-                    {card.creator}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Non-attributed product-value spotlight + verified stats strip */}
-        <div className="space-y-3">
-          <div className="rounded-xl border border-white/12 bg-white/[0.06] px-4 py-3 backdrop-blur-md">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-[#FF8FD0]">
-                {copy.spotlightEyebrow}
-              </p>
-              <span className="rounded-full bg-white/10 px-2 py-0.5 text-[0.625rem] font-medium text-[#EADAE4]">
-                One-time credits
-              </span>
-            </div>
-            <p className="mt-1 text-[0.8125rem] leading-relaxed text-[#EFE3EB]">
-              {copy.spotlightBody}
+        {/* Centered headline + 4 short benefits + 3 creator product cards */}
+        <div className="my-auto flex flex-col gap-8 py-6 xl:gap-10">
+          <div className="max-w-[460px]">
+            <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-[#FF8FD0]">
+              {copy.eyebrow}
             </p>
+            <h2 className="mt-2 font-display text-[1.85rem] leading-[1.12] font-bold tracking-[-0.03em] text-white xl:text-[2.25rem]">
+              {copy.headlineStart}{" "}
+              <span className="bg-gradient-to-r from-[#FF4BB6] via-[#FF77C6] to-[#FFC2E6] bg-clip-text text-transparent">
+                {copy.headlineAccent}
+              </span>
+              {copy.headlineEnd ? ` ${copy.headlineEnd}` : null}
+            </h2>
+            <p className="mt-2.5 text-[0.9rem] leading-relaxed text-[#D6BFD0] xl:text-[0.9375rem]">
+              {copy.subheadline}
+            </p>
+
+            <ul className="mt-5 space-y-2.5 xl:mt-6 xl:space-y-3">
+              {copy.benefits.map((b) => (
+                <li
+                  key={b.text}
+                  className="flex items-center gap-2.5 text-[0.875rem] leading-snug text-[#F3E8EF] xl:text-[0.9375rem]"
+                >
+                  <span className="flex size-5 shrink-0 items-center justify-center rounded-md bg-[#FF25A4]/15 ring-1 ring-[#FF25A4]/30">
+                    <BenefitIcon icon={b.icon} />
+                  </span>
+                  <span>{b.text}</span>
+                </li>
+              ))}
+            </ul>
           </div>
 
-          <dl className="grid grid-cols-3 divide-x divide-white/12 rounded-xl border border-white/10 bg-[#14081B]/70 py-2.5 text-center">
-            {VERIFIED_STATS.map((stat) => (
-              <div key={stat.label} className="px-2">
-                <dt className="sr-only">{stat.label}</dt>
-                <dd className="font-display text-sm font-bold tracking-tight text-white tabular-nums xl:text-base">
-                  {stat.value}
-                </dd>
-                <dd className="mt-0.5 text-[0.6875rem] leading-tight text-[#D6BFD0]">
-                  {stat.label}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          {/* Floating 3-Card Creator Product Showcase (decorative preview, no fake player) */}
+          <div
+            aria-hidden="true"
+            className="relative flex w-full max-w-[460px] items-center justify-center pt-1"
+          >
+            <div className="flex items-end justify-center gap-2.5 xl:gap-3">
+              {SHOWCASE_CARDS.map((card) => (
+                <div
+                  key={card.id}
+                  className={cn(
+                    "group relative aspect-[4/5] w-[126px] overflow-hidden rounded-2xl border border-white/20 bg-[#220D28] shadow-[0_22px_45px_-16px_rgba(0,0,0,0.85)] transition-transform duration-300 xl:w-[146px]",
+                    card.className,
+                  )}
+                >
+                  <Image
+                    src={card.src}
+                    alt=""
+                    fill
+                    sizes="(min-width: 1280px) 146px, 126px"
+                    className="object-cover object-top"
+                    priority={mode === "login" || mode === "signup"}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#160A1D]/95 via-[#160A1D]/20 to-transparent" />
+                  <div className="absolute top-2 left-2 rounded-full bg-[#160A1D]/75 px-1.5 py-0.5 text-[0.625rem] font-medium text-[#EADAE4] ring-1 ring-white/15 backdrop-blur-sm">
+                    AI Creator
+                  </div>
+                  <div className="absolute inset-x-2.5 bottom-2.5">
+                    <p className="font-display text-[0.75rem] leading-tight font-semibold text-white xl:text-[0.8125rem]">
+                      {card.product}
+                    </p>
+                    <p className="mt-0.5 text-[0.6875rem] text-[#D6BFD0]">
+                      {card.creator}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </aside>
@@ -328,7 +270,7 @@ function MobileBrandSummary() {
               15s AI UGC ads built for Indian brands
             </p>
           </div>
-          <div className="hidden shrink-0 -space-x-2 sm:flex" aria-hidden="true">
+          <div className="flex shrink-0 -space-x-2" aria-hidden="true">
             {SHOWCASE_CARDS.map((card) => (
               <div
                 key={card.id}
@@ -345,19 +287,6 @@ function MobileBrandSummary() {
             ))}
           </div>
         </div>
-        <dl className="mt-4 grid grid-cols-3 divide-x divide-white/12 rounded-xl border border-white/10 bg-white/[0.04] py-2.5 text-center">
-          {VERIFIED_STATS.map((stat) => (
-            <div key={stat.label} className="px-1.5">
-              <dt className="sr-only">{stat.label}</dt>
-              <dd className="font-display text-sm font-bold text-white tabular-nums">
-                {stat.value}
-              </dd>
-              <dd className="mt-0.5 text-[0.6875rem] leading-tight text-[#D6BFD0]">
-                {stat.label}
-              </dd>
-            </div>
-          ))}
-        </dl>
       </div>
     </section>
   );
@@ -434,9 +363,6 @@ export function AuthShell({
                 >
                   AI Disclosure
                 </Link>
-              </p>
-              <p className="mt-1.5 text-[0.75rem] text-[#7A6182]">
-                Pixelise AI creators are synthetic and fictional.
               </p>
             </footer>
           </div>

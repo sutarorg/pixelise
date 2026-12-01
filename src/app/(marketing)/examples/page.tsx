@@ -22,7 +22,7 @@ export default function ExamplesPage() {
       <PageHero
         eyebrow="Examples"
         title="Shot by no one."
-        description="Example AI UGC-style vertical ads that show the look and pacing Pixelise is built for. Tap any video to play it — sound starts muted and you can turn it on."
+        description="Example AI UGC-style vertical ads that show the look and pacing Pixelise is built for. Tap any video to watch it with sound."
         crumbs={[{ label: "Examples", href: "/examples" }]}
       />
       <section aria-label="Example videos" className="bg-px-plum pb-14 md:pb-20">

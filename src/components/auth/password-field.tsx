@@ -32,8 +32,10 @@ export function PasswordField({
   enterKeyHint,
   placeholder,
   required = true,
-  /** Skip guidance + checklist (used on sign-in, where only presence is checked). */
+  /** Skip guidance + meter + checklist (used on sign-in, where only presence is checked). */
   compact = false,
+  /** Show the length-based guidance helper text below the input. */
+  showGuidance = true,
   /** Show the live NIST SP 800-63B-4 length & common-password requirement checklist. */
   showChecklist = false,
   /** Optional element rendered opposite the label (e.g. Forgot password? link). */
@@ -51,6 +53,7 @@ export function PasswordField({
   placeholder?: string;
   required?: boolean;
   compact?: boolean;
+  showGuidance?: boolean;
   showChecklist?: boolean;
   labelRight?: React.ReactNode;
 }) {
@@ -61,10 +64,13 @@ export function PasswordField({
   const state = assessPassword(value);
   const length = passwordLength(value);
 
+  const renderGuidance = !compact && showGuidance;
+  const renderMeter = !compact && (showGuidance || length > 0);
+
   const describedBy = [
     error ? `${id}-error` : null,
-    compact ? null : `${id}-guidance`,
-    compact ? null : `${id}-meter`,
+    renderGuidance ? `${id}-guidance` : null,
+    renderMeter ? `${id}-meter` : null,
   ]
     .filter(Boolean)
     .join(" ");
@@ -134,35 +140,35 @@ export function PasswordField({
         </button>
       </div>
 
-      {!compact ? (
-        <>
-          <p
-            id={`${id}-guidance`}
-            className="mt-1.5 text-[0.8125rem] leading-snug text-[#695070]"
-          >
-            {guidance}
-          </p>
+      {renderGuidance ? (
+        <p
+          id={`${id}-guidance`}
+          className="mt-1.5 text-[0.8125rem] leading-snug text-[#695070]"
+        >
+          {guidance}
+        </p>
+      ) : null}
 
-          <div
-            id={`${id}-meter`}
-            role="status"
-            aria-live="polite"
-            className="mt-2 flex items-center gap-2.5"
-          >
-            <div className="flex w-20 shrink-0 gap-1" aria-hidden="true">
-              {Array.from({ length: meter.total }, (_, i) => (
-                <span
-                  key={i}
-                  className={cn(
-                    "h-1.5 flex-1 rounded-full transition-colors",
-                    i < meter.filled ? meterTone : "bg-[#F1DBE7]",
-                  )}
-                />
-              ))}
-            </div>
-            <span className="text-[0.8125rem] text-[#5B4263]">{statusText}</span>
+      {renderMeter ? (
+        <div
+          id={`${id}-meter`}
+          role="status"
+          aria-live="polite"
+          className="mt-2 flex items-center gap-2.5"
+        >
+          <div className="flex w-20 shrink-0 gap-1" aria-hidden="true">
+            {Array.from({ length: meter.total }, (_, i) => (
+              <span
+                key={i}
+                className={cn(
+                  "h-1.5 flex-1 rounded-full transition-colors",
+                  i < meter.filled ? meterTone : "bg-[#F1DBE7]",
+                )}
+              />
+            ))}
           </div>
-        </>
+          <span className="text-[0.8125rem] text-[#5B4263]">{statusText}</span>
+        </div>
       ) : null}
 
       {showChecklist ? (

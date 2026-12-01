@@ -6,7 +6,6 @@ import { Mail } from "lucide-react";
 import { AuthShell } from "@/components/auth/auth-shell";
 import {
   AuthAlert,
-  AuthModeTabs,
   Field,
   SubmitButton,
   authField,
@@ -133,9 +132,7 @@ export function LoginForm({
   return (
     <AuthShell mode="login">
       <div>
-        <AuthModeTabs active="login" next={next} />
-
-        <div className="mt-6">
+        <div>
           <h1 className="font-display text-[1.75rem] leading-tight font-bold tracking-[-0.025em] text-[#220D28] sm:text-[1.875rem]">
             Sign in to Pixelise
           </h1>
