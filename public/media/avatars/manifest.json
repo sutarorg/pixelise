@@ -2,7 +2,7 @@
   "version": 1,
   "updated": "2026-12-01",
   "total": 50,
-  "generated": 28,
+  "generated": 37,
   "creators": [
     {
       "id": "IND_CREATOR_001",
@@ -320,7 +320,7 @@
       "presentation": "masculine",
       "previewImage": "/media/avatars/IND_CREATOR_029.webp",
       "generationBatch": 3,
-      "status": "pending",
+      "status": "generated",
       "synthetic": true
     },
     {
@@ -331,7 +331,7 @@
       "presentation": "feminine",
       "previewImage": "/media/avatars/IND_CREATOR_030.webp",
       "generationBatch": 3,
-      "status": "pending",
+      "status": "generated",
       "synthetic": true
     },
     {
@@ -342,7 +342,7 @@
       "presentation": "feminine",
       "previewImage": "/media/avatars/IND_CREATOR_031.webp",
       "generationBatch": 4,
-      "status": "pending",
+      "status": "generated",
       "synthetic": true
     },
     {
@@ -353,7 +353,7 @@
       "presentation": "masculine",
       "previewImage": "/media/avatars/IND_CREATOR_032.webp",
       "generationBatch": 4,
-      "status": "pending",
+      "status": "generated",
       "synthetic": true
     },
     {
@@ -375,7 +375,7 @@
       "presentation": "masculine",
       "previewImage": "/media/avatars/IND_CREATOR_034.webp",
       "generationBatch": 4,
-      "status": "pending",
+      "status": "generated",
       "synthetic": true
     },
     {
@@ -386,7 +386,7 @@
       "presentation": "feminine",
       "previewImage": "/media/avatars/IND_CREATOR_035.webp",
       "generationBatch": 4,
-      "status": "pending",
+      "status": "generated",
       "synthetic": true
     },
     {
@@ -397,7 +397,7 @@
       "presentation": "feminine",
       "previewImage": "/media/avatars/IND_CREATOR_036.webp",
       "generationBatch": 4,
-      "status": "pending",
+      "status": "generated",
       "synthetic": true
     },
     {
@@ -408,7 +408,7 @@
       "presentation": "masculine",
       "previewImage": "/media/avatars/IND_CREATOR_037.webp",
       "generationBatch": 4,
-      "status": "pending",
+      "status": "generated",
       "synthetic": true
     },
     {
@@ -419,7 +419,7 @@
       "presentation": "feminine",
       "previewImage": "/media/avatars/IND_CREATOR_038.webp",
       "generationBatch": 4,
-      "status": "pending",
+      "status": "generated",
       "synthetic": true
     },
     {
