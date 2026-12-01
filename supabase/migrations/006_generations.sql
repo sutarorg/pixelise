@@ -3,10 +3,14 @@
 -- Job states: queued, submitting, submitted, processing, downloading,
 -- storing, completed, failed, submission_unknown, needs_review.
 
-create type public.generation_status as enum (
-  'queued', 'submitting', 'submitted', 'processing', 'downloading',
-  'storing', 'completed', 'failed', 'submission_unknown', 'needs_review'
-);
+do $$ begin
+  create type public.generation_status as enum (
+    'queued', 'submitting', 'submitted', 'processing', 'downloading',
+    'storing', 'completed', 'failed', 'submission_unknown', 'needs_review'
+  );
+exception
+  when duplicate_object then null;
+end $$;
 
 create table if not exists public.generation_jobs (
   id uuid primary key default gen_random_uuid(),
