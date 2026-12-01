@@ -18,5 +18,15 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   // Only surface the notice when the visitor explicitly asked to continue
   // somewhere — the default destination is not a user request.
   const next = params.get("next") ? redirectFromSearch(params) : null;
-  return <LoginForm next={next} />;
+  const authError = params.get("error");
+  const loggedOut = params.get("loggedout") === "1";
+  const passwordReset = params.get("reset") === "done";
+  return (
+    <LoginForm
+      next={next}
+      authError={authError}
+      loggedOut={loggedOut}
+      passwordReset={passwordReset}
+    />
+  );
 }

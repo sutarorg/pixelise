@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Loader2, AlertTriangle, ShieldCheck } from "lucide-react";
+import { AlertTriangle, Loader2, ShieldCheck } from "lucide-react";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { AuthAlert } from "@/components/auth/auth-controls";
 
@@ -12,13 +12,8 @@ type Status =
   | { kind: "no-code" };
 
 /**
- * Hand-off screen for `/auth/callback`.
- *
- * The PKCE code exchange itself is server-side (it must run through
- * `createServerClient` so the httpOnly session cookie is set — see
- * docs/AUTH_CONTRACT.md §1 and §4). Prompt 5 owns that exchange. This view
- * therefore shows the working state and, when no exchange has run, an honest
- * message instead of pretending the sign-in completed.
+ * Fallback hand-off view for PKCE callback states.
+ * The production `/auth/callback` route handler exchanges the code server-side.
  */
 export function CallbackView({
   hasCode,
@@ -35,8 +30,6 @@ export function CallbackView({
 
   React.useEffect(() => {
     if (!hasCode) return;
-    // The server owns the code exchange. Until the service is connected there
-    // is nothing this client can honestly complete, so it reports that.
     const timer = setTimeout(() => {
       setStatus({
         kind: "failed",
@@ -49,15 +42,15 @@ export function CallbackView({
 
   if (status.kind === "working") {
     return (
-      <AuthShell>
-        <div className="rounded-2xl border border-px-blush-200 bg-white p-8 text-px-ink shadow-[0_30px_80px_-40px_rgb(0_0_0/0.8)]">
-          <div className="flex flex-col items-center text-center" role="status" aria-live="polite">
-            <Loader2 className="size-8 animate-spin text-px-magenta" aria-hidden="true" />
-            <h1 className="mt-4 font-display text-xl font-semibold">Completing your sign-in…</h1>
-            <p className="mt-1.5 text-sm text-px-ink/65">
-              Verifying the link and opening your Pixelise session. This takes a moment.
-            </p>
-          </div>
+      <AuthShell mode="login">
+        <div className="flex flex-col items-center py-6 text-center" role="status" aria-live="polite">
+          <Loader2 className="size-8 animate-spin text-[#B02A78]" aria-hidden="true" />
+          <h1 className="mt-4 font-display text-xl font-bold text-[#220D28]">
+            Completing your sign-in…
+          </h1>
+          <p className="mt-1.5 text-sm text-[#5B4263]">
+            Verifying the link and opening your Pixelise session. This takes a moment.
+          </p>
         </div>
       </AuthShell>
     );
@@ -65,20 +58,22 @@ export function CallbackView({
 
   if (status.kind === "no-code") {
     return (
-      <AuthShell>
-        <div className="rounded-2xl border border-px-blush-200 bg-white p-7 text-px-ink shadow-[0_30px_80px_-40px_rgb(0_0_0/0.8)] sm:p-8">
-          <span className="flex size-11 items-center justify-center rounded-full bg-px-blush text-px-magenta">
+      <AuthShell mode="login">
+        <div>
+          <span className="flex size-12 items-center justify-center rounded-2xl bg-[#FDF7FA] text-[#B02A78] ring-1 ring-[#E7C6D9]">
             <ShieldCheck className="size-6" aria-hidden="true" />
           </span>
-          <h1 className="mt-4 font-display text-2xl font-semibold">This link needs a browser</h1>
-          <p className="mt-2 text-sm leading-relaxed text-px-ink/70">
-            Sign-in links can only be opened in the same browser that started the sign-in. If you copied
-            this address into another device or app, it can&apos;t finish the hand-off here.
+          <h1 className="mt-4 font-display text-[1.75rem] leading-tight font-bold tracking-[-0.025em] text-[#220D28]">
+            This link needs a browser
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-[#5B4263]">
+            Sign-in links can only be opened in the same browser that started the sign-in. If you
+            copied this address into another device or app, it can&apos;t finish the hand-off here.
           </p>
-          <div className="mt-6 flex flex-col gap-3 border-t border-px-blush-200 pt-5">
+          <div className="mt-6 flex flex-col gap-3 border-t border-[#F1DBE7] pt-5">
             <Link
               href="/login"
-              className="inline-flex h-11 items-center justify-center rounded-lg bg-px-pink px-6 text-sm font-semibold text-white shadow-[0_6px_24px_-8px_rgb(255_37_164/0.7)] transition-colors hover:bg-px-pink-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-px-magenta motion-reduce:transition-none"
+              className="inline-flex h-12 items-center justify-center rounded-xl bg-gradient-to-r from-[#E8108F] to-[#B02A78] px-6 text-sm font-semibold text-white shadow-[0_10px_28px_-10px_rgba(232,16,143,0.65)] transition-[filter] hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B02A78] motion-reduce:transition-none"
             >
               Go to sign in
             </Link>
@@ -89,32 +84,37 @@ export function CallbackView({
   }
 
   return (
-    <AuthShell>
-      <div className="rounded-2xl border border-px-blush-200 bg-white p-7 text-px-ink shadow-[0_30px_80px_-40px_rgb(0_0_0/0.8)] sm:p-8">
-        <span className="flex size-11 items-center justify-center rounded-full bg-amber-50 text-amber-600">
+    <AuthShell mode="login">
+      <div>
+        <span className="flex size-12 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 ring-1 ring-amber-200">
           <AlertTriangle className="size-6" aria-hidden="true" />
         </span>
-        <h1 className="mt-4 font-display text-2xl font-semibold">Sign-in couldn&apos;t be completed</h1>
+        <h1 className="mt-4 font-display text-[1.75rem] leading-tight font-bold tracking-[-0.025em] text-[#220D28]">
+          Sign-in couldn&apos;t be completed
+        </h1>
         <div className="mt-5">
           <AuthAlert tone="error" title="Nothing was signed in">
             {status.message}
           </AuthAlert>
         </div>
         {error ? (
-          <p className="mt-4 text-sm text-px-ink/65">
-            The link reported: <code className="rounded bg-px-blush px-1.5 py-0.5 text-xs">{error}</code>
+          <p className="mt-4 text-sm text-[#5B4263]">
+            The link reported:{" "}
+            <code className="rounded bg-[#FDF7FA] px-1.5 py-0.5 text-xs text-[#220D28]">
+              {error}
+            </code>
           </p>
         ) : null}
-        <div className="mt-6 flex flex-col gap-3 border-t border-px-blush-200 pt-5">
+        <div className="mt-6 flex flex-col gap-3 border-t border-[#F1DBE7] pt-5">
           <Link
             href={next && next.startsWith("/") && !next.startsWith("//") ? next : "/login"}
-            className="inline-flex h-11 items-center justify-center rounded-lg bg-px-pink px-6 text-sm font-semibold text-white shadow-[0_6px_24px_-8px_rgb(255_37_164/0.7)] transition-colors hover:bg-px-pink-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-px-magenta motion-reduce:transition-none"
+            className="inline-flex h-12 items-center justify-center rounded-xl bg-gradient-to-r from-[#E8108F] to-[#B02A78] px-6 text-sm font-semibold text-white shadow-[0_10px_28px_-10px_rgba(232,16,143,0.65)] transition-[filter] hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B02A78] motion-reduce:transition-none"
           >
             Go to sign in
           </Link>
           <Link
             href="/"
-            className="text-center text-sm font-medium text-px-ink/60 underline underline-offset-4"
+            className="text-center text-sm font-medium text-[#5B4263] underline underline-offset-4 hover:text-[#9A2168]"
           >
             Back to home
           </Link>

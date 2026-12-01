@@ -2,11 +2,17 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { CheckCircle2 } from "lucide-react";
+import { ArrowLeft, Mail, MailCheck } from "lucide-react";
 import { AuthShell } from "@/components/auth/auth-shell";
-import { AuthAlert, CooldownButton, type CooldownHandle, Field, authField } from "@/components/auth/auth-controls";
+import {
+  AuthAlert,
+  CooldownButton,
+  type CooldownHandle,
+  Field,
+  authField,
+} from "@/components/auth/auth-controls";
 import { resendVerification } from "@/lib/auth/service";
-import { normaliseEmail, maskEmail } from "@/lib/auth/redirects";
+import { maskEmail, normaliseEmail } from "@/lib/auth/redirects";
 import { cn } from "@/lib/utils";
 
 type Status =
@@ -15,12 +21,8 @@ type Status =
   | { kind: "error"; message: string };
 
 /**
- * "Check your inbox" screen shown after a successful sign-up, and reachable
- * directly for someone who needs a new link.
- *
- * The email is masked for display. If the address arrived in the URL it is
- * masked there too — the raw address is never written to the page body, the
- * URL or any log.
+ * "Check your inbox" screen shown after sign-up or when requesting a fresh
+ * verification link. Email addresses are masked before display.
  */
 export function VerifyEmailView({
   email,
@@ -62,49 +64,68 @@ export function VerifyEmailView({
   }
 
   return (
-    <AuthShell variant="ads">
-      <div className="rounded-2xl border border-px-blush-200 bg-white p-7 text-px-ink shadow-[0_30px_80px_-40px_rgb(0_0_0/0.8)] sm:p-8">
-        <span className="flex size-11 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
-          <CheckCircle2 className="size-6" aria-hidden="true" />
-        </span>
-        <h1 className="mt-4 font-display text-2xl font-semibold">Check your inbox</h1>
-        <p className="mt-2 text-sm leading-relaxed text-px-ink/70">
-          {shown ? (
-            <>
-              We sent a verification link to <strong>{shown}</strong>. Open it to finish setting up
-              your Pixelise account. The link expires, so use it soon.
-            </>
-          ) : (
-            <>
-              We send account and verification emails from Pixelise. Open the link in the email to
-              finish setting up your account. The link expires, so use it soon.
-            </>
-          )}
-        </p>
+    <AuthShell mode="verify">
+      <div>
+        <Link
+          href="/login"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9A2168] underline-offset-4 hover:text-[#7F1A56] hover:underline"
+        >
+          <ArrowLeft className="size-3.5" aria-hidden="true" />
+          Back to sign in
+        </Link>
+
+        <div className="mt-5">
+          <span className="flex size-12 items-center justify-center rounded-2xl bg-[#FDF7FA] text-[#B02A78] ring-1 ring-[#E7C6D9]">
+            <MailCheck className="size-6" aria-hidden="true" />
+          </span>
+          <h1 className="mt-4 font-display text-[1.75rem] leading-tight font-bold tracking-[-0.025em] text-[#220D28] sm:text-[1.875rem]">
+            Check your inbox
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-[#5B4263]">
+            {shown ? (
+              <>
+                We sent a verification link to <strong className="text-[#220D28]">{shown}</strong>.
+                Open it to finish setting up your Pixelise account. The link expires quickly, so use
+                it soon.
+              </>
+            ) : (
+              <>
+                Open the verification link in the email we sent from Pixelise to finish setting up
+                your account. Links expire quickly, so use it soon.
+              </>
+            )}
+          </p>
+        </div>
 
         {notice ? (
           <div className="mt-5">
-            <AuthAlert tone="info" title="This link couldn&apos;t be opened">
+            <AuthAlert tone="info" title="This link couldn’t be opened">
               {notice}
             </AuthAlert>
           </div>
         ) : null}
 
-        <div className="mt-5 rounded-lg border border-px-blush-200 bg-px-blush/60 p-3 text-sm text-px-ink/80">
-          <p className="font-medium">Didn&apos;t get the email?</p>
-          <p className="mt-1 text-px-ink/70">
-            For your security we send the same message whether or not the address is registered, so we
-            can&apos;t confirm which email we used. Enter it below to request a fresh link.
+        <div className="mt-5 rounded-xl border border-[#F1DBE7] bg-[#FDF7FA] p-4 text-sm text-[#3A1840]">
+          <p className="font-semibold text-[#220D28]">Didn&apos;t get the email?</p>
+          <p className="mt-1 text-[#5B4263]">
+            For your security, we send the same message whether or not an address is registered, so
+            we can&apos;t confirm which inbox we sent to. Enter your email below to request a new
+            link.
           </p>
         </div>
 
-        <div className="mt-5">
+        <div className="mt-5 space-y-4">
           <Field
             label="Email address"
             htmlFor={`${uid}-email`}
             optional
-            error={touched && !address.trim() ? "Enter an email address to request a new link." : undefined}
-            hint="We only use this to send a new verification link."
+            leftIcon={<Mail className="size-4" />}
+            error={
+              touched && !address.trim()
+                ? "Enter an email address to request a new link."
+                : undefined
+            }
+            hint="We only use this to send a fresh verification link."
           >
             {(a11y) => (
               <input
@@ -113,17 +134,16 @@ export function VerifyEmailView({
                 type="email"
                 autoComplete="username"
                 inputMode="email"
+                placeholder="you@brand.in"
                 maxLength={254}
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                className={cn(authField, "w-full")}
+                className={cn(authField, "pl-10")}
                 {...a11y}
               />
             )}
           </Field>
-        </div>
 
-        <div className="mt-4">
           <CooldownButton
             key={cooldownKey}
             ref={cooldownRef}
@@ -148,16 +168,16 @@ export function VerifyEmailView({
           </div>
         ) : null}
 
-        <div className="mt-6 flex flex-col gap-3 border-t border-px-blush-200 pt-5">
+        <div className="mt-6 flex flex-col gap-3 border-t border-[#F1DBE7] pt-5">
           <Link
             href="/login"
-            className="inline-flex h-11 items-center justify-center rounded-lg border border-px-blush-200 bg-white px-4 text-sm font-medium text-px-ink transition-colors hover:border-px-magenta hover:text-px-magenta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-px-magenta motion-reduce:transition-none"
+            className="inline-flex h-11 items-center justify-center rounded-xl border border-[#E5CFE0] bg-white px-4 text-sm font-semibold text-[#220D28] transition-colors hover:border-[#B02A78] hover:text-[#9A2168] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B02A78] motion-reduce:transition-none"
           >
-            Back to login
+            Back to sign in
           </Link>
           <Link
             href="/"
-            className="text-center text-sm font-medium text-px-ink/60 underline underline-offset-4"
+            className="text-center text-sm font-medium text-[#5B4263] underline underline-offset-4 hover:text-[#9A2168]"
           >
             Back to home
           </Link>
