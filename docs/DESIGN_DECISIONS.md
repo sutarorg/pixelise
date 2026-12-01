@@ -86,3 +86,57 @@
 - **Unknown blog slugs:** `dynamicParams = false` isn't allowed with `cacheComponents`, so the page calls `notFound()`.
   Under `next start`, the first request for an unknown slug returns **HTTP 200** with the not-found UI (streamed), and
   later requests return 404. The page is `noindex` and absent from the sitemap. Accepted for Prompt 1; re-test on Vercel.
+
+## Prompt 2 — 30 November 2026 (authentication frontend)
+
+### Layout and visuals
+- **A dedicated `(auth)` route group** with its own calm two-column shell, so the auth pages never inherit the
+  marketing header/footer. Desktop: a cinematic Pixelise brand panel on the left (the hero mosaic, or a 2×3 grid
+  of the real ad posters on the sub-pages) and a white auth card on the right. Mobile: a compact brand header,
+  then the **form first** — the brand panel is `hidden lg:block` so the mobile keyboard never has to scroll past it.
+- **Card width 440 px** (`max-w-[440px]`), inside the 400–460 px range. A restrained plum gradient scrim over the
+  brand panel; **no mosaic repeat**. Only real Prompt 1 assets are used — no fake screenshots or testimonials.
+- Reuses the plum/magenta palette, Manrope display + Inter body, the same input/button/focus styles as the contact
+  form, so the brand does not change.
+
+### Authentication model
+- **PKCE via the official `@supabase/ssr`**, cookie sessions only. **No localStorage.** The browser calls Supabase
+  Auth directly; the server reads the session with `getClaims()`, never `getSession()`.
+- **`proxy.ts`, not `middleware.ts`** (Next 16 renamed it). The proxy refreshes the token with **no `code` in
+  between** to avoid reuse detection, and applies the cache headers `setAll` returns.
+- **Email links go to a server `/auth/confirm` route** (`token_hash` + `verifyOtp`); the PKCE code exchange goes to
+  `/auth/callback`. A page cannot safely consume a `token_hash` because the PKCE verifier only exists in the
+  originating browser and scanners can eat tokens.
+- **"Keep me signed in" is omitted.** Supabase already persists the session in the httpOnly cookie; a checkbox that
+  does nothing would be a dark pattern. The login page states the behaviour in words instead.
+
+### Redirect safety
+- One `resolveRedirect` implementation in `src/lib/auth/redirects.ts` is shared by the client and the server routes,
+  so they can never disagree. It accepts only absolute internal paths: rejects `//`, backslashes, control
+  characters, any scheme/host, encoded slashes, leading `/..`, and the auth pages themselves (no loop). Anything
+  unsafe falls back to `/dashboard`.
+
+### Passwords (NIST SP 800-63B-4, not the old complexity rules)
+- **15-character minimum** (the password is the only sign-in factor), **128 max**, **no composition rules**, no
+  periodic expiry, no hints. Spaces and Unicode accepted; length counts **code points**, not UTF-16 units.
+- **Paste is never blocked.** Sign-in checks the password for presence only, so accounts made under other rules
+  still work. The strength indicator is length-based and never claims "strong" from length alone.
+
+### Error handling and honesty
+- **Branch on `error.code`, never `message`.** Unknown email and wrong password show the **identical** sign-in
+  message — no enumeration. `resetPasswordForEmail` and `resend-verification` never reveal whether an account exists.
+- **No fake success.** Every `/api/auth/*` call hits a real route that does not exist yet and reports a truthful
+  "not connected" error. The `/auth/confirm` route redirects to a recovery action instead of pretending a link was
+  verified. Prompt 5 replaces these with the real implementations.
+- **Toasts are supplemental only.** Every error, validation message and confirmation is also inline in the page.
+- **Passwords, tokens and `captchaToken` are never logged** or sent to analytics.
+
+### Accessibility
+- Real labels, `aria-describedby` errors in `role="alert"` containers, `aria-invalid`, a keyboard-accessible
+  reveal button with a state-dependent name, Enter-to-submit, focus moved to the first error on a failed submit,
+  correct `type`/`autocomplete`, and `enterKeyHint` on the last field. Typing is never blocked during a request.
+
+### Bot prevention (deferred to Prompt 5)
+- Cloudflare **Turnstile** via Supabase Attack Protection — already in the stack, no new paid vendor. The frontend
+  sends `captchaToken` on every protected call; with no site key nothing renders and no token is sent, so the pages
+  keep working until the dashboard switch is turned on (set the key first, then enable CAPTCHA).

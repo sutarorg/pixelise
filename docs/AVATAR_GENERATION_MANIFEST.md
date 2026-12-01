@@ -10,6 +10,8 @@ All personas are fictional adults (21+), AI-generated with Arena's built-in imag
 not modelled on any real person. `testedLanguages` stays empty until each language is
 verified end-to-end with the video model (Prompt 3).
 
+To (re)generate portraits, follow `docs/AVATAR_GENERATION_PROMPT.md`.
+
 | ID | Name | Category | Age look | Presentation | Batch | Status | Preview asset |
 |---|---|---|---|---|---|---|---|
 | IND_CREATOR_001 | Ananya | Beauty & Skincare | ~26 | feminine | 1 | ⏳ pending | `public/media/avatars/IND_CREATOR_001.webp` |

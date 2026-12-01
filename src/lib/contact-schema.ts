@@ -34,3 +34,13 @@ export type ContactResponse =
   | { ok: true; id: string }
   | { ok: false; error: "validation"; fieldErrors: Partial<Record<keyof ContactPayload, string>> }
   | { ok: false; error: "rate_limited" | "unavailable" | "server_error"; message?: string };
+
+/** Turn a failed parse into a field-error map. */
+export function fieldErrorsFrom(error: z.ZodError): Partial<Record<keyof ContactPayload, string>> {
+  const out: Record<string, string> = {};
+  for (const issue of error.issues) {
+    const key = String(issue.path[0]);
+    if (!out[key]) out[key] = issue.message;
+  }
+  return out as Partial<Record<keyof ContactPayload, string>>;
+}

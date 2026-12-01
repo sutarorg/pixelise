@@ -42,3 +42,50 @@ test("contact API not yet live (form must show truthful error)", opts, async () 
   const res = await fetch(base + "/api/contact", { method: "POST", body: "{}", headers: { "content-type": "application/json" } });
   assert.notEqual(res.status, 200);
 });
+
+// Auth routes (Prompt 2): all noindex, one h1, canonical, no placeholder copy.
+const authRoutes = ["/login", "/signup", "/verify-email", "/forgot-password", "/reset-password", "/auth/callback"];
+
+for (const r of authRoutes) {
+  test(`GET ${r} → 200, noindex, one h1, canonical`, opts, async () => {
+    const res = await fetch(base + r, { redirect: "manual" });
+    assert.equal(res.status, 200);
+    const html = await res.text();
+    assert.match(html, /<meta name="robots" content="noindex/);
+    assert.equal((html.match(/<h1[\s>]/g) ?? []).length, 1);
+    assert.match(html, /<link rel="canonical"/);
+    assert.doesNotMatch(html, /lorem ipsum|coming soon|TODO/i);
+  });
+}
+
+test("signup keeps a valid pack param", opts, async () => {
+  const html = await (await fetch(base + "/signup?pack=creator")).text();
+  assert.match(html, /Create your account/);
+});
+
+test("signup ignores an unknown pack param", opts, async () => {
+  const html = await (await fetch(base + "/signup?pack=../../evil")).text();
+  assert.match(html, /Create your account/);
+  // An unknown pack must not produce the post-verification dashboard link.
+  assert.doesNotMatch(html, /Continue to the dashboard/);
+});
+
+test("auth API routes not yet live (must not report success)", opts, async () => {
+  for (const r of ["/api/auth/signup", "/api/auth/login", "/api/auth/forgot-password", "/api/auth/reset-password", "/api/auth/resend-verification", "/api/auth/logout"]) {
+    const res = await fetch(base + r, { method: "POST", body: "{}", headers: { "content-type": "application/json" } });
+    assert.notEqual(res.status, 200, `${r} must not return 200`);
+  }
+});
+
+test("/auth/confirm redirects to a recovery action, never claims success", opts, async () => {
+  const res = await fetch(base + "/auth/confirm?token_hash=abc&type=email", { redirect: "manual" });
+  assert.equal(res.status, 303);
+  const location = res.headers.get("location") ?? "";
+  assert.match(location, /\/verify-email/);
+});
+
+test("login page states the cookie session behaviour, no remember-me checkbox", opts, async () => {
+  const html = await (await fetch(base + "/login")).text();
+  assert.match(html, /httpOnly cookie/i);
+  assert.doesNotMatch(html, /id="[^"]*remember[^"]*"|name="remember/i);
+});

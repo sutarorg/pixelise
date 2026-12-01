@@ -125,7 +125,7 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
           datePublished: post.published,
           dateModified: post.updated,
           author: { "@type": "Organization", name: siteConfig.name, url: siteConfig.url },
-          publisher: { "@type": "Organization", name: siteConfig.name, url: siteConfig.url, logo: { "@type": "ImageObject", url: absoluteUrl("/icon.svg") } },
+          publisher: { "@type": "Organization", name: siteConfig.name, url: siteConfig.url, logo: { "@type": "ImageObject", url: absoluteUrl("/logo.png") } },
           mainEntityOfPage: absoluteUrl(`/blog/${post.slug}`),
           citation: post.sources.map((s) => s.url),
         }}

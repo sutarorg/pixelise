@@ -1,18 +1,22 @@
+import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
+/**
+ * The Pixelise logo: the real neon play-mark (transparent PNG) plus the
+ * wordmark. The mark is the owner's supplied brand artwork, not a traced or
+ * drawn logo, so it is used as-is.
+ */
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" aria-hidden="true" className={cn("size-7", className)}>
-      <defs>
-        <linearGradient id="px-g" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#FF4FB8" />
-          <stop offset="1" stopColor="#E8108F" />
-        </linearGradient>
-      </defs>
-      <rect width="32" height="32" rx="9" fill="url(#px-g)" />
-      <path d="M12.5 9.8v12.4c0 .8.9 1.3 1.6.9l9.6-6.2c.6-.4.6-1.4 0-1.8l-9.6-6.2c-.7-.4-1.6.1-1.6.9Z" fill="#fff" />
-    </svg>
+    <Image
+      src="/logo.png"
+      alt=""
+      aria-hidden="true"
+      width={28}
+      height={28}
+      className={cn("size-7 shrink-0", className)}
+    />
   );
 }
 
