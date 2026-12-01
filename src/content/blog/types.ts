@@ -15,6 +15,11 @@ export type BlogPost = {
   title: string;
   /** Short title for cards / OG images. */
   shortTitle: string;
+  /** SEO <title> segment before `| Pixelise`. */
+  metaTitle: string;
+  /** Exact SEO meta description. */
+  metaDescription: string;
+  keywords: string[];
   description: string;
   competitor: string;
   published: string;

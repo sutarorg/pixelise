@@ -14,7 +14,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const post = getPost(slug);
   return renderOg({
     eyebrow: "Comparison · Updated 30 Nov 2026",
-    title: post ? post.shortTitle : "Pixelise blog",
-    footer: post ? `Balanced, cited · ${post.readingMinutes} min read` : "pixelise",
+    title: post ? post.shortTitle : "Pixelise Blog",
+    footer: post ? `Balanced, cited · ${post.readingMinutes} min read` : "Pixelise",
   });
 }

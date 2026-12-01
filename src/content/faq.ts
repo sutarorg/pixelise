@@ -64,7 +64,7 @@ export const faqGroups: FaqGroup[] = [
           `Pixelise's default roster is ${creatorRoster.total} fictional adult Indian AI creators across ${creatorRoster.categories} categories, with ${creatorRoster.perCategory} creators in each — from beauty and fashion to tech, food, travel and family products.`,
           "Every creator is an AI-generated persona, not a real person or influencer. Their profiles are labelled as AI-generated.",
         ],
-        links: [{ label: "Browse the creators", href: "/ai-creators" }],
+        links: [{ label: "Browse the creators", href: "/creators" }],
       },
       {
         id: "real-people",
@@ -231,7 +231,7 @@ export const faqGroups: FaqGroup[] = [
         answer: [
           "Uploads and generated videos are kept in private storage linked to your account and are accessed through short-lived secure links. We use them to provide the service and do not sell them.",
         ],
-        links: [{ label: "Privacy policy", href: "/privacy" }],
+        links: [{ label: "Privacy policy", href: "/privacy-policy" }],
       },
     ],
   },

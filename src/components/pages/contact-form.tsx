@@ -178,7 +178,7 @@ export function ContactForm() {
             <input id={id("consent")} name="consent" type="checkbox" className="mt-0.5 size-4.5 shrink-0 accent-px-magenta" {...a11y("consent")} />
             <label htmlFor={id("consent")} className="text-sm leading-relaxed text-px-ink/80">
               I agree that Pixelise may use these details to reply to my message, as described in the{" "}
-              <Link href="/privacy" className="font-medium text-px-magenta underline underline-offset-4">privacy policy</Link>. *
+              <Link href="/privacy-policy" className="font-medium text-px-magenta underline underline-offset-4">privacy policy</Link>. *
             </label>
           </div>
           {err("consent")}

@@ -5,7 +5,7 @@ const items = [
   { icon: BadgeCheck, title: "Original creator assets", body: "Every default creator is an original AI-generated persona made for Pixelise — not a real person's likeness.", href: "/ai-disclosure", link: "AI disclosure" },
   { icon: Eye, title: "Transparent synthetic media", body: "We label creators as AI-generated and ask you not to present them as real customers or people.", href: "/ai-disclosure", link: "Disclosure guidance" },
   { icon: FileCheck2, title: "Clear usage terms", body: "Use the videos you generate to advertise your business or your clients', under our Terms.", href: "/terms", link: "Terms of service" },
-  { icon: LockKeyhole, title: "Privacy-first handling", body: "Uploads and videos are stored privately and shared through short-lived secure links.", href: "/privacy", link: "Privacy policy" },
+  { icon: LockKeyhole, title: "Privacy-first handling", body: "Uploads and videos are stored privately and shared through short-lived secure links.", href: "/privacy-policy", link: "Privacy policy" },
 ];
 
 export function ResponsibleAi() {

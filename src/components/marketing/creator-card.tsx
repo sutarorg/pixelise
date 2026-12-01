@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
-import { Expand, Sparkles, X } from "lucide-react";
+import { ArrowUpRight, Expand, Sparkles, X } from "lucide-react";
 import { Dialog } from "@base-ui/react/dialog";
 import type { Creator } from "@/content/creators";
 import { ButtonLink } from "@/components/layout/button-link";
@@ -13,14 +14,50 @@ export function CreatorCard({
   creator,
   sizes,
   priority = false,
+  mode = "dialog",
   className,
 }: {
   creator: Creator;
   sizes: string;
   priority?: boolean;
+  mode?: "dialog" | "link";
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
+
+  if (mode === "link") {
+    return (
+      <Link
+        href={`/creators/${creator.slug}`}
+        className={cn(
+          "group relative block aspect-[2/3] w-full overflow-hidden rounded-[10px] bg-px-plum-800 text-left shadow-[0_10px_30px_-15px_rgb(0_0_0/0.6)] ring-1 ring-white/10 outline-none transition-transform duration-200 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-white",
+          className,
+        )}
+        aria-label={`Meet ${creator.displayName} — ${creator.category} AI creator`}
+      >
+        <Image
+          src={creator.previewImage}
+          alt={`AI-generated portrait of ${creator.displayName}, fictional ${creator.category} creator`}
+          fill
+          sizes={sizes}
+          priority={priority}
+          className="object-cover transition-[transform,filter] duration-300 group-hover:scale-[1.04] group-hover:brightness-110 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+        />
+        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+        <span
+          aria-hidden="true"
+          className="absolute top-2 right-2 inline-flex size-7 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm transition-colors group-hover:bg-px-pink"
+        >
+          <ArrowUpRight className="size-3.5" />
+        </span>
+        <span className="absolute inset-x-0 bottom-0 p-3">
+          <span className="block font-display text-[0.9375rem] font-semibold leading-tight text-white">{creator.displayName}</span>
+          <span className="mt-0.5 block text-[0.75rem] leading-tight text-white/80">{creator.category}</span>
+        </span>
+      </Link>
+    );
+  }
+
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger
@@ -106,7 +143,12 @@ function CreatorDialogContent({ creator }: { creator: Creator }) {
             </div>
           </dl>
           <div className="mt-6 flex flex-col gap-2 pt-2 sm:mt-auto">
-            <ButtonLink href={appRoutes.signup} size="md">Use this creator</ButtonLink>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <ButtonLink href={appRoutes.signup} size="md" className="flex-1">Use this creator</ButtonLink>
+              <ButtonLink href={`/creators/${creator.slug}`} variant="outline" size="md">
+                View profile
+              </ButtonLink>
+            </div>
             <p className="text-center text-xs text-white/55">Free sign-up required. Credits are used only when you generate a video.</p>
           </div>
         </div>

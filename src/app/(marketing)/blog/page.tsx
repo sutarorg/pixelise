@@ -1,16 +1,28 @@
 import type { Metadata } from "next";
-import { pageMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { pageMetadata } from "@/lib/metadata";
 import { PageHero } from "@/components/pages/page-hero";
 import { CtaBand } from "@/components/pages/cta-band";
+import { JsonLd } from "@/components/layout/json-ld";
 import { blogPosts, formatPostDate } from "@/content/blog";
+import { absoluteUrl, siteConfig } from "@/config/site";
+
+const DESCRIPTION =
+  "Explore the Pixelise blog for insights into AI UGC advertising, AI video generation, Indian AI creators, performance marketing, product advertising and creative strategies.";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Blog — AI UGC Video Ads for Indian Brands",
-  description:
-    "Honest, cited comparisons and guides on AI UGC video ads for Indian D2C brands, agencies and small businesses, from the Pixelise team.",
+  title: "Blog",
+  description: DESCRIPTION,
   path: "/blog",
+  keywords: [
+    "AI UGC blog",
+    "AI video marketing",
+    "UGC advertising strategies",
+    "AI advertising India",
+    "performance marketing",
+    "AI creator marketing",
+  ],
 });
 
 export default function BlogIndexPage() {
@@ -53,6 +65,33 @@ export default function BlogIndexPage() {
         </div>
       </section>
       <CtaBand />
+      <JsonLd
+        data={[
+          {
+            "@context": "https://schema.org",
+            "@type": "Blog",
+            name: "Blog | Pixelise",
+            description: DESCRIPTION,
+            url: absoluteUrl("/blog"),
+            publisher: { "@type": "Organization", name: siteConfig.name, url: siteConfig.url },
+            blogPost: blogPosts.map((p) => ({
+              "@type": "BlogPosting",
+              headline: p.title,
+              url: absoluteUrl(`/blog/${p.slug}`),
+              datePublished: p.published,
+              dateModified: p.updated,
+            })),
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            name: "Blog | Pixelise",
+            description: DESCRIPTION,
+            url: absoluteUrl("/blog"),
+            isPartOf: { "@type": "WebSite", name: siteConfig.name, url: siteConfig.url },
+          },
+        ]}
+      />
     </>
   );
 }

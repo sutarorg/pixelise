@@ -1,15 +1,25 @@
 import type { Metadata } from "next";
-import { pageMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { Mail, ReceiptText, ShieldCheck } from "lucide-react";
+import { pageMetadata } from "@/lib/metadata";
 import { PageHero } from "@/components/pages/page-hero";
 import { ContactForm } from "@/components/pages/contact-form";
+import { JsonLd } from "@/components/layout/json-ld";
+import { absoluteUrl, siteConfig } from "@/config/site";
+
+const DESCRIPTION =
+  "Get in touch with Pixelise for business enquiries, partnerships, technical assistance and customer support. Our team is here to help you create better AI UGC advertisements.";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Contact Pixelise",
-  description:
-    "Contact the Pixelise team about AI UGC video ads, pricing, billing, refunds, partnerships or privacy requests.",
+  title: "Contact",
+  description: DESCRIPTION,
   path: "/contact",
+  keywords: [
+    "Contact Pixelise",
+    "Pixelise support",
+    "AI UGC business enquiries",
+    "AI video advertising support",
+  ],
 });
 
 const notes = [
@@ -48,6 +58,33 @@ export default function ContactPage() {
           <ContactForm />
         </div>
       </section>
+      <JsonLd
+        data={[
+          {
+            "@context": "https://schema.org",
+            "@type": "ContactPage",
+            name: "Contact | Pixelise",
+            description: DESCRIPTION,
+            url: absoluteUrl("/contact"),
+            isPartOf: { "@type": "WebSite", name: siteConfig.name, url: siteConfig.url },
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            name: siteConfig.name,
+            legalName: siteConfig.legalName,
+            url: siteConfig.url,
+            logo: absoluteUrl("/logo-large.png"),
+            description: siteConfig.description,
+            contactPoint: {
+              "@type": "ContactPoint",
+              contactType: "customer support",
+              url: absoluteUrl("/contact"),
+              availableLanguage: ["English"],
+            },
+          },
+        ]}
+      />
     </>
   );
 }

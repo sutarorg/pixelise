@@ -157,7 +157,7 @@ export function FeatureCards() {
             </Card>
           </Reveal>
           <Reveal className="lg:col-span-3">
-            <Card eyebrow="Workflow" title="Product to video in one flow" body={`Add your product, choose a creator, approve the script and generate a ${videoSpec.durationSeconds}-second, ${videoSpec.resolution}, ${videoSpec.aspectRatio} vertical ad.`}>
+            <Card eyebrow="Workflow" title="Product to video in one flow" body={`Use our AI advertisement generator to add your product, choose a creator, approve the script and generate a ${videoSpec.durationSeconds}-second, ${videoSpec.resolution}, ${videoSpec.aspectRatio} AI video ad.`}>
               <FlowIllustration />
             </Card>
           </Reveal>

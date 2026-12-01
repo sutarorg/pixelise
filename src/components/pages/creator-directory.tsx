@@ -89,7 +89,11 @@ export function CreatorDirectory() {
           {list.map((c) => (
             <li key={c.id}>
               {c.status === "generated" ? (
-                <CreatorCard creator={c} sizes="(min-width: 1280px) 200px, (min-width: 1024px) 19vw, (min-width: 640px) 30vw, 46vw" />
+                <CreatorCard
+                  creator={c}
+                  mode="link"
+                  sizes="(min-width: 1280px) 200px, (min-width: 1024px) 19vw, (min-width: 640px) 30vw, 46vw"
+                />
               ) : (
                 <PendingCard c={c} />
               )}
