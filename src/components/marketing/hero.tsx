@@ -30,7 +30,7 @@ export function Hero() {
           Make <span className="text-px-pink">AI UGC videos</span> that actually sell.
         </h1>
         <p className="mt-5 max-w-[34rem] text-[0.9375rem] leading-relaxed text-white/90 sm:text-base">
-          Create realistic Indian creator-style ads in minutes. No cameras. No influencers. No editing teams.
+          An AI UGC video generator for Indian brands. Create realistic AI product videos with Indian AI creators — no cameras, no influencers, no editing teams.
         </p>
         <div className="mt-8 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
           <ButtonLink href={appRoutes.signup} size="lg" className="w-full sm:w-auto">

@@ -20,9 +20,9 @@ export function ShowcaseSection() {
         <ShowcaseCarousel />
       </div>
       <p className="px-container mt-6 text-center text-xs text-white/55">
-        Example AI UGC-style ads supplied by the Pixelise team to show the format. Clip lengths vary; Pixelise generates
-        15-second videos. Any brand names visible belong to their owners and imply no endorsement.{" "}
-        <Link href="/examples" className="text-white/80 underline underline-offset-4 hover:text-white">See all examples and details</Link>
+        <Link href="/examples" className="text-white/80 underline underline-offset-4 hover:text-white">
+          See all examples and details
+        </Link>
       </p>
     </section>
   );

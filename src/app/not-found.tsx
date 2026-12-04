@@ -22,7 +22,7 @@ export default function NotFound() {
           <p className="mx-auto mt-4 max-w-md text-white/75">The page you’re looking for doesn’t exist or has moved.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <ButtonLink href="/" size="lg">Back to home</ButtonLink>
-            <ButtonLink href="/ai-creators" variant="outline" size="lg">Browse creators</ButtonLink>
+            <ButtonLink href="/creators" variant="outline" size="lg">Browse creators</ButtonLink>
           </div>
         </div>
       </main>

@@ -34,9 +34,11 @@ test("every creator is a synthetic adult with required fields", () => {
   }
 });
 
-test("display names are unique", () => {
+test("display names and slugs are unique", () => {
   const names = data.creators.map((c) => c.displayName);
+  const slugs = data.creators.map((c) => c.slug);
   assert.equal(new Set(names).size, names.length);
+  assert.equal(new Set(slugs).size, slugs.length);
 });
 
 test("generated status matches files on disk", () => {

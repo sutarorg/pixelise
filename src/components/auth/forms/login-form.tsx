@@ -2,8 +2,14 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { Mail } from "lucide-react";
 import { AuthShell } from "@/components/auth/auth-shell";
-import { AuthAlert, Field, SubmitButton, authField } from "@/components/auth/auth-controls";
+import {
+  AuthAlert,
+  Field,
+  SubmitButton,
+  authField,
+} from "@/components/auth/auth-controls";
 import { PasswordField } from "@/components/auth/password-field";
 import { signIn } from "@/lib/auth/service";
 import { fieldErrorsFrom, loginSchema, type LoginPayload } from "@/lib/auth/schemas";
@@ -20,7 +26,45 @@ type Status =
 
 const FIELDS: (keyof LoginPayload)[] = ["email", "password"];
 
-export function LoginForm({ next }: { next?: string | null }) {
+const ROUTE_ERROR_MESSAGES: Record<string, { title: string; message: string }> = {
+  not_connected: {
+    title: "Authentication is not connected yet",
+    message:
+      "The sign-in hand-off could not be completed on this deployment. Nothing was signed in.",
+  },
+  missing_code: {
+    title: "Incomplete sign-in link",
+    message:
+      "That sign-in link was missing a verification code. Sign in with your email and password below.",
+  },
+  exchange_failed: {
+    title: "Sign-in link expired or already used",
+    message:
+      "That sign-in link could not be exchanged for a session. Sign in below or request a fresh email link.",
+  },
+  missing_token: {
+    title: "Incomplete confirmation link",
+    message:
+      "That email confirmation link was missing its verification token. Request a fresh link if needed.",
+  },
+  invalid_token: {
+    title: "This verification link is no longer valid",
+    message:
+      "Confirmation links expire quickly and can only be used once. Sign in below or request a fresh verification link.",
+  },
+};
+
+export function LoginForm({
+  next,
+  authError,
+  loggedOut,
+  passwordReset,
+}: {
+  next?: string | null;
+  authError?: string | null;
+  loggedOut?: boolean;
+  passwordReset?: boolean;
+}) {
   const uid = React.useId();
   const formRef = React.useRef<HTMLFormElement>(null);
   const [values, setValues] = React.useState<LoginPayload>({ email: "", password: "" });
@@ -33,9 +77,9 @@ export function LoginForm({ next }: { next?: string | null }) {
     setValues((v) => ({ ...v, [key]: value }));
     setErrors((e) => {
       if (!e[key]) return e;
-      const next = { ...e };
-      delete next[key];
-      return next;
+      const copy = { ...e };
+      delete copy[key];
+      return copy;
     });
   };
 
@@ -66,9 +110,7 @@ export function LoginForm({ next }: { next?: string | null }) {
 
     const result = await signIn(parsed.data);
     if (result.ok) {
-      // The service returns a validated internal path; the client does not
-      // compute the destination from anything the user typed.
-      const destination = resolveRedirect(result.data.redirectTo);
+      const destination = resolveRedirect(next ?? result.data.redirectTo);
       window.location.assign(destination);
       return;
     }
@@ -85,51 +127,80 @@ export function LoginForm({ next }: { next?: string | null }) {
     setStatus({ kind: "error", message: error.message, action: error.action });
   }
 
-  const notice = next && next !== "/login" ? (
-    <div className="mt-5">
-      <AuthAlert tone="info">
-        You asked to continue to <strong>{next}</strong> after signing in.
-      </AuthAlert>
-    </div>
-  ) : null;
+  const routeError = authError ? ROUTE_ERROR_MESSAGES[authError] ?? null : null;
 
   return (
-    <AuthShell>
-      <div className="rounded-2xl border border-px-blush-200 bg-white p-7 text-px-ink shadow-[0_30px_80px_-40px_rgb(0_0_0/0.8)] sm:p-8">
-        <h1 className="font-display text-2xl font-semibold">Sign in to Pixelise</h1>
-        <p className="mt-1.5 text-sm text-px-ink/65">
-          Pixelise keeps your session in a secure, httpOnly cookie, so you stay signed in on this
-          device until you sign out.
-        </p>
+    <AuthShell mode="login">
+      <div>
+        <div>
+          <h1 className="font-display text-[1.75rem] leading-tight font-bold tracking-[-0.025em] text-[#220D28] sm:text-[1.875rem]">
+            Sign in to Pixelise
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-[#5B4263]">
+            A secure httpOnly cookie keeps you signed in until sign out.
+          </p>
+        </div>
 
-        {notice}
+        <div className="mt-5 space-y-3">
+          {loggedOut ? (
+            <AuthAlert tone="success" title="Signed out">
+              You have been signed out on this device.
+            </AuthAlert>
+          ) : null}
 
-        {status.kind === "email-not-confirmed" ? (
-          <div className="mt-5">
+          {passwordReset ? (
+            <AuthAlert tone="success" title="Password updated">
+              Your password has been changed. Sign in with your new password below.
+            </AuthAlert>
+          ) : null}
+
+          {routeError ? (
+            <AuthAlert tone="error" title={routeError.title}>
+              {routeError.message}{" "}
+              {authError === "missing_token" || authError === "invalid_token" ? (
+                <Link
+                  href="/verify-email"
+                  className="font-semibold text-red-950 underline underline-offset-4"
+                >
+                  Request a new verification link
+                </Link>
+              ) : null}
+            </AuthAlert>
+          ) : null}
+
+          {next && next !== "/login" ? (
+            <AuthAlert tone="info">
+              You asked to continue to <strong>{next}</strong> after signing in.
+            </AuthAlert>
+          ) : null}
+
+          {status.kind === "email-not-confirmed" ? (
             <AuthAlert tone="error" title="Verify your email to continue">
-              This account has not verified its email yet. Open the link we sent, or ask for a new one.{" "}
-              <Link href={status.action ?? "/verify-email"} className="font-medium underline underline-offset-4">
+              This account has not verified its email yet. Open the link we sent, or ask for a new
+              one.{" "}
+              <Link
+                href={status.action ?? "/verify-email"}
+                className="font-semibold underline underline-offset-4"
+              >
                 Verify your email
               </Link>
             </AuthAlert>
-          </div>
-        ) : null}
+          ) : null}
 
-        {status.kind === "error" ? (
-          <div className="mt-5">
+          {status.kind === "error" ? (
             <AuthAlert tone="error" title="Could not sign you in">
               {status.message}
               {status.action ? (
                 <>
                   {" "}
-                  <Link href={status.action} className="font-medium underline underline-offset-4">
+                  <Link href={status.action} className="font-semibold underline underline-offset-4">
                     Continue
                   </Link>
                 </>
               ) : null}
             </AuthAlert>
-          </div>
-        ) : null}
+          ) : null}
+        </div>
 
         <form
           ref={formRef}
@@ -146,6 +217,7 @@ export function LoginForm({ next }: { next?: string | null }) {
             label="Email address"
             htmlFor={id("email")}
             required
+            leftIcon={<Mail className="size-4" />}
             error={touched.email ? errors.email : undefined}
           >
             {(a11y) => (
@@ -155,11 +227,12 @@ export function LoginForm({ next }: { next?: string | null }) {
                 type="email"
                 autoComplete="username"
                 inputMode="email"
+                placeholder="you@brand.in"
                 maxLength={254}
                 value={values.email}
                 onChange={(e) => set("email", e.target.value)}
                 onBlur={() => setTouched((t) => ({ ...t, email: true }))}
-                className={cn(authField, "w-full")}
+                className={cn(authField, "pl-10")}
                 {...a11y}
               />
             )}
@@ -167,34 +240,36 @@ export function LoginForm({ next }: { next?: string | null }) {
 
           <PasswordField
             id={id("password")}
+            name="password"
             label="Password"
             value={values.password}
             onChange={(v) => set("password", v)}
+            onBlur={() => setTouched((t) => ({ ...t, password: true }))}
             error={touched.password ? errors.password : undefined}
             autoComplete="current-password"
             enterKeyHint="done"
+            placeholder="Enter your password"
             compact
+            labelRight={
+              <Link
+                href="/forgot-password"
+                className="text-xs font-semibold text-[#9A2168] underline-offset-4 transition-colors hover:text-[#7F1A56] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B02A78] motion-reduce:transition-none"
+              >
+                Forgot password?
+              </Link>
+            }
           />
 
-          <div className="flex justify-end">
-            <Link
-              href="/forgot-password"
-              className="text-sm font-medium text-px-ink/65 underline underline-offset-4 transition-colors hover:text-px-magenta motion-reduce:transition-none"
-            >
-              Forgot your password?
-            </Link>
-          </div>
-
-          <SubmitButton
-            submitting={status.kind === "submitting"}
-            submittingLabel="Signing in…"
-          >
+          <SubmitButton submitting={status.kind === "submitting"} submittingLabel="Signing in…">
             Sign in
           </SubmitButton>
 
-          <p className="text-center text-sm text-px-ink/65">
+          <p className="pt-1 text-center text-sm text-[#5B4263]">
             New to Pixelise?{" "}
-            <Link href="/signup" className="font-medium text-px-magenta underline underline-offset-4">
+            <Link
+              href={next ? `/signup?next=${encodeURIComponent(next)}` : "/signup"}
+              className="font-semibold text-[#9A2168] underline underline-offset-4 hover:text-[#7F1A56]"
+            >
               Create an account
             </Link>
           </p>

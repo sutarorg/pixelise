@@ -30,6 +30,7 @@ create trigger on_auth_user_created
 create or replace function public.touch_updated_at()
 returns trigger
 language plpgsql
+set search_path = ''
 as $$
 begin
   new.updated_at = now();
@@ -37,17 +38,30 @@ begin
 end;
 $$;
 
+drop trigger if exists profiles_touch on public.profiles;
 create trigger profiles_touch before update on public.profiles
   for each row execute function public.touch_updated_at();
+
+drop trigger if exists settings_touch on public.user_settings;
 create trigger settings_touch before update on public.user_settings
   for each row execute function public.touch_updated_at();
+
+drop trigger if exists products_touch on public.products;
 create trigger products_touch before update on public.products
   for each row execute function public.touch_updated_at();
+
+drop trigger if exists jobs_touch on public.generation_jobs;
 create trigger jobs_touch before update on public.generation_jobs
   for each row execute function public.touch_updated_at();
+
+drop trigger if exists wallets_touch on public.credit_wallets;
 create trigger wallets_touch before update on public.credit_wallets
   for each row execute function public.touch_updated_at();
+
+drop trigger if exists packs_touch on public.credit_packs;
 create trigger packs_touch before update on public.credit_packs
   for each row execute function public.touch_updated_at();
+
+drop trigger if exists purchases_touch on public.purchases;
 create trigger purchases_touch before update on public.purchases
   for each row execute function public.touch_updated_at();

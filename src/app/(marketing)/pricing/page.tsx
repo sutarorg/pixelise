@@ -1,19 +1,30 @@
 import type { Metadata } from "next";
-import { pageMetadata } from "@/lib/metadata";
 import Link from "next/link";
+import { pageMetadata } from "@/lib/metadata";
 import { PageHero } from "@/components/pages/page-hero";
 import { CtaBand } from "@/components/pages/cta-band";
 import { PricingCards } from "@/components/marketing/pricing-cards";
 import { FaqAccordion } from "@/components/marketing/faq-accordion";
+import { JsonLd } from "@/components/layout/json-ld";
 import { creditPackages, formatPerVideo, formatPrice } from "@/config/packages";
 import { faqGroups } from "@/content/faq";
 import { videoSpec } from "@/config/product";
+import { absoluteUrl, siteConfig } from "@/config/site";
+
+const DESCRIPTION =
+  "Explore affordable one-time AI UGC video packages from Pixelise. Generate realistic 720p AI video ads with Indian creators. No monthly subscriptions. Pay once and create anytime.";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Pricing — One-Time AI Video Ad Packs in INR",
-  description:
-    "Simple, honest pricing. One-time Pixelise video packs from ₹499 for 2 videos. No monthly subscription — 1 credit creates one 15-second 720p vertical AI UGC ad.",
+  title: "Pricing",
+  description: DESCRIPTION,
   path: "/pricing",
+  keywords: [
+    "AI UGC video pricing India",
+    "AI video generator pricing",
+    "affordable UGC ads",
+    "one-time AI video credits",
+    "AI video ad packages",
+  ],
 });
 
 const howCredits = [
@@ -103,6 +114,25 @@ export default function PricingPage() {
         </section>
       ) : null}
       <CtaBand />
+
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "WebPage",
+          name: "Pricing | Pixelise",
+          description: DESCRIPTION,
+          url: absoluteUrl("/pricing"),
+          isPartOf: { "@type": "WebSite", name: siteConfig.name, url: siteConfig.url },
+          mainEntity: creditPackages.map((pkg) => ({
+            "@type": "Offer",
+            name: `${pkg.name} Pack (${pkg.credits} videos)`,
+            description: `${pkg.summary}. One-time purchase of ${pkg.credits} credits (${videoSpec.durationSeconds}s ${videoSpec.resolution} ${videoSpec.aspectRatio} video per credit).`,
+            price: String(pkg.pricePaise / 100),
+            priceCurrency: "INR",
+            url: absoluteUrl("/pricing"),
+          })),
+        }}
+      />
     </>
   );
 }

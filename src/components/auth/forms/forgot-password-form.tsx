@@ -2,10 +2,15 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { ArrowLeft, KeyRound, Mail, MailCheck } from "lucide-react";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { AuthAlert, Field, SubmitButton, authField } from "@/components/auth/auth-controls";
 import { forgotPassword } from "@/lib/auth/service";
-import { fieldErrorsFrom, forgotPasswordSchema, type ForgotPasswordPayload } from "@/lib/auth/schemas";
+import {
+  fieldErrorsFrom,
+  forgotPasswordSchema,
+  type ForgotPasswordPayload,
+} from "@/lib/auth/schemas";
 import { cn } from "@/lib/utils";
 
 type FieldErrors = Partial<Record<keyof ForgotPasswordPayload, string>>;
@@ -45,7 +50,6 @@ export function ForgotPasswordForm() {
     setStatus({ kind: "submitting" });
     const result = await forgotPassword(parsed.data);
     if (result.ok) {
-      // The service never reveals whether the account exists.
       setStatus({ kind: "sent" });
       formRef.current?.reset();
       return;
@@ -56,24 +60,29 @@ export function ForgotPasswordForm() {
 
   if (status.kind === "sent") {
     return (
-      <AuthShell variant="ads">
-        <div className="rounded-2xl border border-px-blush-200 bg-white p-7 text-px-ink shadow-[0_30px_80px_-40px_rgb(0_0_0/0.8)] sm:p-8">
-          <h1 className="font-display text-2xl font-semibold">Check your inbox</h1>
-          <p className="mt-2 text-sm leading-relaxed text-px-ink/70">
-            If an account exists for that email address, we have sent a link to reset its password. The
-            link expires, so use it soon.
+      <AuthShell mode="recovery">
+        <div>
+          <span className="flex size-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200">
+            <MailCheck className="size-6" aria-hidden="true" />
+          </span>
+          <h1 className="mt-4 font-display text-[1.75rem] leading-tight font-bold tracking-[-0.025em] text-[#220D28] sm:text-[1.875rem]">
+            Check your inbox
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-[#5B4263]">
+            If an account exists for that email address, we have sent a link to reset its password.
+            The link expires quickly, so use it soon.
           </p>
-          <p className="mt-3 text-sm leading-relaxed text-px-ink/65">
-            We send the same message whether or not the address is registered, so we can&apos;t confirm
-            which email we used. If nothing arrives within a few minutes, check the spam or promotions
-            folder.
-          </p>
-          <div className="mt-6 flex flex-col gap-3 border-t border-px-blush-200 pt-5">
+          <div className="mt-5 rounded-xl border border-[#F1DBE7] bg-[#FDF7FA] p-4 text-sm text-[#5B4263]">
+            We send the same response whether or not the address is registered, so we can&apos;t
+            confirm which inbox we used. If nothing arrives in a few minutes, check spam or
+            promotions.
+          </div>
+          <div className="mt-6 flex flex-col gap-3 border-t border-[#F1DBE7] pt-5">
             <Link
               href="/login"
-              className="inline-flex h-11 items-center justify-center rounded-lg border border-px-blush-200 bg-white px-4 text-sm font-medium text-px-ink transition-colors hover:border-px-magenta hover:text-px-magenta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-px-magenta motion-reduce:transition-none"
+              className="inline-flex h-11 items-center justify-center rounded-xl border border-[#E5CFE0] bg-white px-4 text-sm font-semibold text-[#220D28] transition-colors hover:border-[#B02A78] hover:text-[#9A2168] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B02A78] motion-reduce:transition-none"
             >
-              Back to login
+              Back to sign in
             </Link>
           </div>
         </div>
@@ -82,13 +91,28 @@ export function ForgotPasswordForm() {
   }
 
   return (
-    <AuthShell variant="ads">
-      <div className="rounded-2xl border border-px-blush-200 bg-white p-7 text-px-ink shadow-[0_30px_80px_-40px_rgb(0_0_0/0.8)] sm:p-8">
-        <h1 className="font-display text-2xl font-semibold">Reset your password</h1>
-        <p className="mt-1.5 text-sm text-px-ink/65">
-          Enter the email address you signed up with. If the account exists, we&apos;ll send a link to
-          set a new password.
-        </p>
+    <AuthShell mode="recovery">
+      <div>
+        <Link
+          href="/login"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9A2168] underline-offset-4 hover:text-[#7F1A56] hover:underline"
+        >
+          <ArrowLeft className="size-3.5" aria-hidden="true" />
+          Back to sign in
+        </Link>
+
+        <div className="mt-5">
+          <span className="flex size-12 items-center justify-center rounded-2xl bg-[#FDF7FA] text-[#B02A78] ring-1 ring-[#E7C6D9]">
+            <KeyRound className="size-6" aria-hidden="true" />
+          </span>
+          <h1 className="mt-4 font-display text-[1.75rem] leading-tight font-bold tracking-[-0.025em] text-[#220D28] sm:text-[1.875rem]">
+            Reset your password
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-[#5B4263]">
+            Enter the email address you signed up with. If an account exists, we&apos;ll send a
+            single-use link to set a new password.
+          </p>
+        </div>
 
         {status.kind === "error" ? (
           <div className="mt-5">
@@ -113,6 +137,7 @@ export function ForgotPasswordForm() {
             label="Email address"
             htmlFor={id("email")}
             required
+            leftIcon={<Mail className="size-4" />}
             error={touched ? errors.email : undefined}
             hint="We only use this to send the reset link for your account."
           >
@@ -123,19 +148,20 @@ export function ForgotPasswordForm() {
                 type="email"
                 autoComplete="username"
                 inputMode="email"
+                placeholder="you@brand.in"
                 maxLength={254}
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
                   setErrors((prev) => {
                     if (!prev.email) return prev;
-                    const next = { ...prev };
-                    delete next.email;
-                    return next;
+                    const copy = { ...prev };
+                    delete copy.email;
+                    return copy;
                   });
                 }}
                 onBlur={() => setTouched(true)}
-                className={cn(authField, "w-full")}
+                className={cn(authField, "pl-10")}
                 {...a11y}
               />
             )}
@@ -148,9 +174,12 @@ export function ForgotPasswordForm() {
             Send reset link
           </SubmitButton>
 
-          <p className="text-center text-sm text-px-ink/65">
-            Remembered it?{" "}
-            <Link href="/login" className="font-medium text-px-magenta underline underline-offset-4">
+          <p className="pt-1 text-center text-sm text-[#5B4263]">
+            Remembered your password?{" "}
+            <Link
+              href="/login"
+              className="font-semibold text-[#9A2168] underline underline-offset-4 hover:text-[#7F1A56]"
+            >
               Back to sign in
             </Link>
           </p>

@@ -2,11 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
+import { pageMetadata } from "@/lib/metadata";
 import { PageHero } from "@/components/pages/page-hero";
 import { CtaBand } from "@/components/pages/cta-band";
 import { JsonLd } from "@/components/layout/json-ld";
 import { blogPosts, formatPostDate, getPost } from "@/content/blog";
 import { absoluteUrl, siteConfig } from "@/config/site";
+
+export const instant = false;
 
 export function generateStaticParams() {
   return blogPosts.map((p) => ({ slug: p.slug }));
@@ -16,21 +19,16 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
   const { slug } = await params;
   const post = getPost(slug);
   if (!post) return {};
-  return {
-    title: { absolute: post.title },
-    description: post.description,
-    alternates: { canonical: `/blog/${post.slug}` },
-    openGraph: {
-      type: "article",
-      title: post.title,
-      description: post.description,
-      url: `/blog/${post.slug}`,
-      publishedTime: post.published,
-      modifiedTime: post.updated,
-      authors: [post.author],
-    },
-    twitter: { card: "summary_large_image", title: post.title, description: post.description },
-  };
+  return pageMetadata({
+    title: post.metaTitle,
+    description: post.metaDescription,
+    path: `/blog/${post.slug}`,
+    keywords: post.keywords,
+    ogType: "article",
+    publishedTime: post.published,
+    modifiedTime: post.updated,
+    authors: [post.author],
+  });
 }
 
 export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">) {
@@ -121,11 +119,17 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
           "@context": "https://schema.org",
           "@type": "Article",
           headline: post.title,
-          description: post.description,
+          description: post.metaDescription,
+          image: absoluteUrl(`/blog/${post.slug}/opengraph-image`),
           datePublished: post.published,
           dateModified: post.updated,
           author: { "@type": "Organization", name: siteConfig.name, url: siteConfig.url },
-          publisher: { "@type": "Organization", name: siteConfig.name, url: siteConfig.url, logo: { "@type": "ImageObject", url: absoluteUrl("/logo.png") } },
+          publisher: {
+            "@type": "Organization",
+            name: siteConfig.name,
+            url: siteConfig.url,
+            logo: { "@type": "ImageObject", url: absoluteUrl("/logo-large.png") },
+          },
           mainEntityOfPage: absoluteUrl(`/blog/${post.slug}`),
           citation: post.sources.map((s) => s.url),
         }}

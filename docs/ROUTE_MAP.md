@@ -6,19 +6,24 @@
 
 | Route | File | Type | Purpose | Key components / data |
 |---|---|---|---|---|
-| `/` | `src/app/(marketing)/page.tsx` | Static | Homepage (13 sections) | Hero, BrandStrip, CreatorGallery (`#creators`), ShowcaseSection (`#examples`), FeatureCards, Audience, Workflow (`#how-it-works`), PricingSection (`#pricing`), TestimonialsSection (hidden until verified), ResponsibleAi, FaqSection (`#faq`), FinalCta |
-| `/how-it-works` | `(marketing)/how-it-works/page.tsx` | Static | 5 steps in detail, output spec, honest limits, video FAQ | `workflowSteps`, `videoSpec`, `faqGroups.videos` |
-| `/ai-creators` | `(marketing)/ai-creators/page.tsx` | Static + client filters | All 50 personas, search + look + category filters | `CreatorDirectory`, `allCreators` |
-| `/examples` | `(marketing)/examples/page.tsx` | Static + client | 6 showcase videos with category filter and modal player; VideoObject JSON-LD | `ExamplesGrid`, `VideoModal` |
-| `/pricing` | `(marketing)/pricing/page.tsx` | Static | Packs, comparison table, how credits work, credits/refunds FAQ | `PricingCards`, `creditPackages` |
-| `/faq` | `(marketing)/faq/page.tsx` | Static | All FAQ groups, topic jump links; FAQPage JSON-LD | `FaqAccordion`, `faqGroups` |
-| `/contact` | `(marketing)/contact/page.tsx` | Static + client form | Contact form → `POST /api/contact` (Prompt 5) | `ContactForm`, `contactSchema` |
-| `/blog` | `(marketing)/blog/page.tsx` | Static | Article index | `blogPosts` |
-| `/blog/[slug]` | `(marketing)/blog/[slug]/page.tsx` | SSG (3 slugs) | Comparisons: `pixelise-vs-makeugc`, `pixelise-vs-morphads`, `pixelise-vs-openart`; Article JSON-LD; OG image per post | `getPost`, `opengraph-image.tsx` |
-| `/privacy` | `(marketing)/privacy/page.tsx` | Static | Draft privacy policy | `LegalPage` |
-| `/terms` | `(marketing)/terms/page.tsx` | Static | Draft terms | `LegalPage` |
-| `/refund-policy` | `(marketing)/refund-policy/page.tsx` | Static | Draft refund policy | `LegalPage` |
-| `/ai-disclosure` | `(marketing)/ai-disclosure/page.tsx` | Static | AI use, limits, labelling guidance | `LegalPage` |
+| `/` | `src/app/(marketing)/page.tsx` | Static | Homepage (12 sections); `WebSite`, `Organization`, `SoftwareApplication` JSON-LD | Hero, BrandStrip, CreatorGallery (`#creators`), ShowcaseSection (`#examples`), FeatureCards, Audience, Workflow (`#how-it-works`), PricingSection (`#pricing`), TestimonialsSection (hidden until verified), ResponsibleAi, FaqSection (`#faq`), FinalCta |
+| `/how-it-works` | `(marketing)/how-it-works/page.tsx` | Static | 5 steps in detail, output spec, honest limits, video FAQ; `WebPage` + `BreadcrumbList` | `workflowSteps`, `videoSpec`, `faqGroups.videos` |
+| `/creators` | `(marketing)/creators/page.tsx` | Static + client filters | All 50 personas with links to profile pages; `CollectionPage` + `BreadcrumbList` | `CreatorDirectory`, `allCreators` |
+| `/creators/[slug]` | `(marketing)/creators/[slug]/page.tsx` | SSG (50 slugs) | Dedicated creator profile pages; `ProfilePage` + `BreadcrumbList`; per-creator OG image | `allCreators`, `opengraph-image.tsx` |
+| `/examples` | `(marketing)/examples/page.tsx` | Static + client | 6 showcase videos with category filter; `WebPage` + `VideoObject` + `BreadcrumbList` | `ExamplesGrid` |
+| `/pricing` | `(marketing)/pricing/page.tsx` | Static | Packs, comparison table, how credits work, credits/refunds FAQ; `WebPage` + `BreadcrumbList` | `PricingCards`, `creditPackages` |
+| `/faq` | `(marketing)/faq/page.tsx` | Static | All FAQ groups, topic jump links; `WebPage` + `FAQPage` + `BreadcrumbList` | `FaqAccordion`, `faqGroups` |
+| `/about` | `(marketing)/about/page.tsx` | Static | Company overview, mission pillars; `AboutPage`, `Organization`, `BreadcrumbList` | `PageHero`, `CtaBand` |
+| `/contact` | `(marketing)/contact/page.tsx` | Static + client form | Contact form → `POST /api/contact`; `ContactPage`, `Organization`, `BreadcrumbList` | `ContactForm`, `contactSchema` |
+| `/blog` | `(marketing)/blog/page.tsx` | Static | Article index; `Blog`, `CollectionPage`, `BreadcrumbList` | `blogPosts` |
+| `/blog/[slug]` | `(marketing)/blog/[slug]/page.tsx` | SSG (3 slugs) | Comparisons: `pixelise-vs-makeugc`, `pixelise-vs-morphads`, `pixelise-vs-openart`; `Article` + `BreadcrumbList`; OG image per post | `getPost`, `opengraph-image.tsx` |
+| `/privacy-policy` | `(marketing)/privacy-policy/page.tsx` | Static | Privacy policy; `WebPage` + `BreadcrumbList` | `LegalPage` |
+| `/terms` | `(marketing)/terms/page.tsx` | Static | Terms of service; `WebPage` + `BreadcrumbList` | `LegalPage` |
+| `/refund-policy` | `(marketing)/refund-policy/page.tsx` | Static | Refund policy; `WebPage` + `BreadcrumbList` | `LegalPage` |
+| `/acceptable-use` | `(marketing)/acceptable-use/page.tsx` | Static | Acceptable use policy; `WebPage` + `BreadcrumbList` | `LegalPage` |
+| `/ai-disclosure` | `(marketing)/ai-disclosure/page.tsx` | Static | AI use, limits, labelling guidance; `WebPage` + `BreadcrumbList` | `LegalPage` |
+
+> Legacy paths `/ai-creators` → `/creators` and `/privacy` → `/privacy-policy` permanently redirect (`308`) in `next.config.ts`.
 
 ## Auth
 
@@ -84,10 +89,10 @@ All admin routes render through `AdminGuard` (`src/components/admin/admin-guard.
 | Route | File | Type | Purpose | Key components / data |
 |---|---|---|---|---|
 | 404 | `src/app/not-found.tsx` | Static | Branded not-found with header/footer, `noindex` | — |
-| `/sitemap.xml` | `src/app/sitemap.ts` | Static | 12 pages + 3 posts | `blogPosts` |
-| `/robots.txt` | `src/app/robots.ts` | Static | Allows all in production; disallows `/api/ /app/ /admin/ /auth/ /login /signup /verify-email /forgot-password /reset-password`; blocks everything on non-production | — |
-| `/opengraph-image` | `src/app/opengraph-image.tsx` | Static PNG | Default OG card | `renderOg` |
-| `/icon.svg` | `src/app/icon.svg` | Static | Favicon | — |
+| `/sitemap.xml` | `src/app/sitemap.ts` | Static | 14 public pages + 50 creators + 3 posts | `blogPosts`, `publishedCreators` |
+| `/robots.txt` | `src/app/robots.ts` | Static | Allows public routes & assets in production; disallows private/auth/studio/admin/API routes; blocks everything on non-production | — |
+| `/opengraph-image` | `src/app/(marketing)/opengraph-image.tsx` | Static PNG | Default OG card (plus per-page `opengraph-image.tsx` across marketing routes) | `renderOg` |
+| `/favicon.ico`, `/icon-*.png`, `/apple-touch-icon.png` | `public/` | Static | Square Pixelise favicon ICO + PNGs (`48x48`, `96x96`, `192x192`, `180x180`) | `layout.tsx` |
 
 ## Linked but not yet built (by design)
 | Route | Built in | Current behaviour |

@@ -2,7 +2,7 @@ import { BriefcaseBusiness, ShoppingBag, Store, TrendingUp } from "lucide-react"
 import { SectionHeading } from "./section-heading";
 
 const audiences = [
-  { icon: ShoppingBag, title: "D2C & ecommerce brands", body: "Create fresh product ads for every launch, sale and SKU without booking a creator for each one." },
+  { icon: ShoppingBag, title: "D2C & ecommerce brands", body: "Create fresh AI UGC ads for every launch, sale and SKU without booking a creator for each one." },
   { icon: TrendingUp, title: "Performance marketers", body: "Test more hooks, creators and angles each week, then put budget behind the ones that perform." },
   { icon: BriefcaseBusiness, title: "Marketing agencies", body: "Produce creator-style concepts for several clients from one place, with predictable per-video costs." },
   { icon: Store, title: "Indian small businesses", body: "Get a professional-looking vertical video ad without hiring a production team or learning to edit." },
