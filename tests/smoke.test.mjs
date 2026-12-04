@@ -119,3 +119,24 @@ test("login page states the cookie session behaviour, no remember-me checkbox", 
   assert.match(html, /httpOnly cookie/i);
   assert.doesNotMatch(html, /id="[^"]*remember[^"]*"|name="remember/i);
 });
+
+test("examples VideoObject JSON-LD uses ISO 8601 uploadDate with timezone", opts, async () => {
+  const html = await (await fetch(base + "/examples")).text();
+  const ldMatches = [...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)];
+  assert.ok(ldMatches.length > 0, "expected JSON-LD script on /examples");
+  const videos = ldMatches
+    .flatMap((m) => {
+      const parsed = JSON.parse(m[1]);
+      return Array.isArray(parsed) ? parsed : [parsed];
+    })
+    .filter((entry) => entry && entry["@type"] === "VideoObject");
+  assert.equal(videos.length, 6);
+  for (const v of videos) {
+    assert.match(
+      v.uploadDate,
+      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/,
+      `invalid uploadDate: ${v.uploadDate}`,
+    );
+    assert.ok(!Number.isNaN(Date.parse(v.uploadDate)));
+  }
+});
