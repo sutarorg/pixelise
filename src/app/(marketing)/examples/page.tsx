@@ -73,7 +73,7 @@ export default function ExamplesPage() {
             thumbnailUrl: absoluteUrl(v.poster),
             contentUrl: absoluteUrl(v.src),
             duration: `PT${Math.round(v.durationSeconds)}S`,
-            uploadDate: "2026-11-30",
+            uploadDate: v.uploadDate,
           })),
         ]}
       />

@@ -82,3 +82,15 @@ test("no banned vendors in dependencies", () => {
     assert.ok(!deps.includes(banned), banned);
   }
 });
+
+test("showcase videos specify ISO 8601 uploadDate with timezone", () => {
+  const showcaseSrc = read("src/content/showcase.ts");
+  const examplesSrc = read("src/app/(marketing)/examples/page.tsx");
+  const dates = [...showcaseSrc.matchAll(/uploadDate:\s*"([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(dates.length, 6);
+  for (const d of dates) {
+    assert.match(d, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/, d);
+    assert.ok(!Number.isNaN(Date.parse(d)), d);
+  }
+  assert.match(examplesSrc, /uploadDate:\s*v\.uploadDate/);
+});

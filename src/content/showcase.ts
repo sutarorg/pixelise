@@ -18,6 +18,7 @@ export type ShowcaseVideo = {
   width: number;
   height: number;
   durationSeconds: number;
+  uploadDate: string;
   hasAudio: true;
   sourceUrl: string;
 };
@@ -33,6 +34,7 @@ export const showcaseVideos: ShowcaseVideo[] = [
     width: 540,
     height: 960,
     durationSeconds: 14.6,
+    uploadDate: "2026-11-30T10:00:00+05:30",
     hasAudio: true,
     sourceUrl: "https://drive.google.com/file/d/1S5p2w9UcREpJjJMZ8Zx62RYGzSbzk07A/view",
   },
@@ -46,6 +48,7 @@ export const showcaseVideos: ShowcaseVideo[] = [
     width: 540,
     height: 960,
     durationSeconds: 15.1,
+    uploadDate: "2026-11-30T10:00:00+05:30",
     hasAudio: true,
     sourceUrl: "https://drive.google.com/file/d/1MpQPibbHPvYjqKaHNxVWGZjCOkqcrGBv/view",
   },
@@ -59,6 +62,7 @@ export const showcaseVideos: ShowcaseVideo[] = [
     width: 540,
     height: 960,
     durationSeconds: 30.1,
+    uploadDate: "2026-11-30T10:00:00+05:30",
     hasAudio: true,
     sourceUrl: "https://drive.google.com/file/d/16iugqb3fHOMbaDSBVxldcAuXkrYsiPDv/view",
   },
@@ -72,6 +76,7 @@ export const showcaseVideos: ShowcaseVideo[] = [
     width: 540,
     height: 960,
     durationSeconds: 8,
+    uploadDate: "2026-11-30T10:00:00+05:30",
     hasAudio: true,
     sourceUrl: "https://drive.google.com/file/d/1yWqewIe96ctOYsv_eNp0IWnQKP3wtuNj/view",
   },
@@ -85,6 +90,7 @@ export const showcaseVideos: ShowcaseVideo[] = [
     width: 540,
     height: 960,
     durationSeconds: 8,
+    uploadDate: "2026-11-30T10:00:00+05:30",
     hasAudio: true,
     sourceUrl: "https://drive.google.com/file/d/1djjbXl5LQ-utmTmD01LxAvPAwQWt1YkN/view",
   },
@@ -98,6 +104,7 @@ export const showcaseVideos: ShowcaseVideo[] = [
     width: 480,
     height: 854,
     durationSeconds: 41.1,
+    uploadDate: "2026-11-30T10:00:00+05:30",
     hasAudio: true,
     sourceUrl: "https://drive.google.com/file/d/1ddJJE5PODuY1Imt1XRpqT-Ptw2mAnyp7/view",
   },
